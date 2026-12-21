@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# Large datasets & raw model checkpoints
+ml/data/*
+!ml/data/.gitkeep
+ml/checkpoints/*
+!ml/checkpoints/.gitkeep
+backend/app/weights/*.pt
+backend/app/weights/*.pth
+backend/app/weights/*.ckpt
+backend/app/weights/*.onnx
+backend/app/weights/*.safetensors
+*.zip
+*.tar.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

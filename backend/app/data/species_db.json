@@ -1,0 +1,36 @@
+{
+  "lycodon_aulicus": {
+    "species_id": "lycodon_aulicus",
+    "common_name": "Common Wolf Snake",
+    "scientific_name": "Lycodon aulicus",
+    "rarity": "Uncommon",
+    "safety_level": "Harmless",
+    "short_summary": "A slender, non-venomous nocturnal snake frequently found around garden walls and homes where it hunts geckos.",
+    "identification_tips": [
+      "White or yellowish bands typically begin right behind the head and break up along the back.",
+      "Relatively small, rounded head with glossy brown-grey scales.",
+      "Often confused with the venomous Common Krait."
+    ],
+    "look_alike_ids": ["bungarus_caeruleus"],
+    "safety_note": "Non-venomous, though it may bite defensively if cornered. Give it space and verify identity with an expert because it mimics the Common Krait.",
+    "habitat": "Garden walls, sheds, leaf litter, urban yards",
+    "active_time": "Nocturnal"
+  },
+  "bungarus_caeruleus": {
+    "species_id": "bungarus_caeruleus",
+    "common_name": "Common Krait",
+    "scientific_name": "Bungarus caeruleus",
+    "rarity": "Rare",
+    "safety_level": "Venomous",
+    "short_summary": "A highly venomous nocturnal snake native to the Indian subcontinent. Bites can be life-threatening and require immediate emergency care.",
+    "identification_tips": [
+      "Glossy blue-black body with thin, paired white crossbars that start further down the body.",
+      "Noticeably enlarged hexagonal scales running along the center of the spine.",
+      "Do not approach closely to inspect scales."
+    ],
+    "look_alike_ids": ["lycodon_aulicus"],
+    "safety_note": "HIGH RISK: Keep several meters away and never attempt to catch or kill it. In case of a bite, immobilize the limb and seek emergency medical care immediately.",
+    "habitat": "Tall grass, rodent burrows, stone piles, rural and peri-urban edges",
+    "active_time": "Nocturnal"
+  }
+}
