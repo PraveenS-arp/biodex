@@ -21,3 +21,10 @@
 
 ## Internship Interview Talking Points
 - <!-- Problem -> Action -> Metric -> Trade-off -->
+
+## Phase 0 — Contract & Foundation (21-12-2026)
+- **What I built:** Initialized the `biodex` repo (`frontend/`, `backend/`, `ml/` with `.gitkeep` placeholders), locked `SPEC.md` (`/identify`, `/ask`, scope, Definition of Done), added `README.md`, `NOTES.md`, and `backend/.env.example`, validated `species_db.json` with `python -m json.tool`, and pushed the initial commit to GitHub.
+- **Key decision & why:** Kept `species_db.json` separate from Gemini so verified safety/rarity labels cannot be hallucinated.
+- **Bug / snag & fix:** Verified Git, Python, and Node are not outdated and reinstalled the latest version.
+- **Numbers / proof:** CLI checks passed (`git`, `python`, `node`); `species_db.json` passed `python -m json.tool`; `.gitignore` verified to block `.env`, `venv/`, `node_modules/`, `ml/data/`, and raw weight files; initial commit live on GitHub.
+- **Next step:** Phase 1A — scaffold the Vite + React + Tailwind v4 frontend and build `ScannerUpload.jsx` with drag/drop, preview, and file validation.
