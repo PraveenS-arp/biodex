@@ -23,11 +23,14 @@
 - <!-- Problem -> Action -> Metric -> Trade-off -->
 
 ## Phase 0 — Contract & Foundation (21-12-2026)
-- **What I built:** Initialized the `biodex` repo (`frontend/`, `backend/`, `ml/` with `.gitkeep` placeholders), locked `SPEC.md` (`/identify`, `/ask`, scope, Definition of Done), added `README.md`, `NOTES.md`, and `backend/.env.example`, validated `species_db.json` with `python -m json.tool`, and pushed the initial commit to GitHub.
+### What was build
+- What was built: Initialized the `biodex` repo (`frontend/`, `backend/`, `ml/` with `.gitkeep` placeholders), locked `SPEC.md` (`/identify`, `/ask`, scope, Definition of Done), added `README.md`, `NOTES.md`, and `backend/.env.example`, validated `species_db.json` with `python -m json.tool`, and pushed the initial commit to GitHub.
+### Doubts & Key Takeaways
 - **Key decision & why:** Kept `species_db.json` separate from Gemini so verified safety/rarity labels cannot be hallucinated.
 - **Bug / snag & fix:** Verified Git, Python, and Node are not outdated and reinstalled the latest version.
 - **Numbers / proof:** CLI checks passed (`git`, `python`, `node`); `species_db.json` passed `python -m json.tool`; `.gitignore` verified to block `.env`, `venv/`, `node_modules/`, `ml/data/`, and raw weight files; initial commit live on GitHub.
-- **Next step:** Phase 1A — scaffold the Vite + React + Tailwind v4 frontend and build `ScannerUpload.jsx` with drag/drop, preview, and file validation.
+### Next step (Phase 1A)
+- Phase 1A — scaffold the Vite + React + Tailwind v4 frontend and build `ScannerUpload.jsx` with drag/drop, preview, and file validation.
 
 ## Phase 1A — Mocked UI (Data + Upload) | 2026-12-22
 ### What Was Built
@@ -43,6 +46,8 @@
 - **Why `URL.revokeObjectURL` matters:** `URL.createObjectURL` holds the image in browser memory; revoking it in `useEffect` cleanup prevents memory leaks when switching/clearing photos or unmounting.
 - **Same-file re-selection edge case:** Clearing `input.value = ""` ensures `onChange` still fires if a user clears a photo and immediately picks the exact same file again.
 - **React 19 lint fix (`oxlint`):** Creating the object URL inside `handleFile` and keeping only `URL.revokeObjectURL` cleanup inside `useEffect` cleared the `set-state-in-effect` warning.
+- <img width="1910" height="948" alt="Screenshot 2026-12-22 104955" src="https://github.com/user-attachments/assets/047ca79e-9c93-46a4-a572-8f0f1108124c" />
+
 ### Verification
 - `npm run lint` (`oxlint`): 0 warnings, 0 errors
 - `npm run build` (`vite build`): passed (225ms)
