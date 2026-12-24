@@ -2,6 +2,9 @@
 
 ## Architecture Decisions
 - <!-- Decision | Why | Trade-off | Date -->
+- Phase 1B UI/UX Redesign (2026-12-24): Kept React + Vite (`@vitejs/plugin-react` with Oxc, not SWC) + Tailwind CSS v4 with zero extra packages. Moved to an alpine slate hero + `#F4F5F6` stone canvas + `#14171A` dark pill buttons, single-row non-wrapping dev-mode switcher, and floating white upload dock (`ScannerUpload.jsx`).
+- Phase 1B Accessibility & Data Safety (2026-12-24): Implemented explicit 5-state machine (`idle | loading | identified | low_confidence | error`) with scoped `sr-only` `aria-live="polite"` announcements, `role="meter"` confidence bars (`aria-label`, `aria-valuetext`, GPU-smooth `scaleX`, `tabular-nums`, `motion-reduce:transition-none`), `Object.hasOwn` safety lookup, `translate="no"` on scientific names, `"Model Match"` labeling, and `URL.revokeObjectURL()` cleanup.
+- Phase 1B Mobile Camera Fix (2026-12-24): Kept two separate refs and hidden `<input>` elements in `ScannerUpload.jsx` (`accept="image/jpeg,image/png,image/webp"` for file upload, `accept="image/*" capture="environment"` for rear camera) and cleared `event.target.value = ""` on every selection so re-picking the same file fires `onChange`.
 
 ## Dataset & Split Notes
 - Source(s):

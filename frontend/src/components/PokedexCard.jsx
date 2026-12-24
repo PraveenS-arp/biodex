@@ -1,0 +1,305 @@
+const SAFETY_BADGES = {
+  Harmless: {
+    pill: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+    dot: "bg-emerald-600",
+    bar: "bg-emerald-600",
+    label: "Harmless",
+  },
+  Caution: {
+    pill: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
+    dot: "bg-amber-600",
+    bar: "bg-amber-600",
+    label: "Caution",
+  },
+  Venomous: {
+    pill: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20",
+    dot: "bg-red-600",
+    bar: "bg-red-600",
+    label: "Venomous",
+  },
+};
+
+const DEFAULT_LOW_CONFIDENCE_TIP =
+  "Move closer in bright, even light and center the subject against a plain background.";
+
+function toClampedPct(confidence) {
+  const num = Number(confidence);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, Math.round(num * 100)));
+}
+
+function ConfidenceBar({ label, pct, colorClass = "bg-[#14171A]" }) {
+  return (
+    <div
+      className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+      role="meter"
+      aria-label={`${label} confidence`}
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuetext={`${pct}%`}
+    >
+      <div
+        className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none ${colorClass}`}
+        style={{ transform: `scaleX(${pct / 100})` }}
+      />
+    </div>
+  );
+}
+
+export default function PokedexCard({
+  result,
+  imageUrl,
+  onReset,
+  disabled = false,
+}) {
+  if (!result) return null;
+
+  const isLowConfidence = result.status === "low_confidence";
+
+  const predictions = Array.isArray(result.topPredictions)
+    ? result.topPredictions
+    : [];
+  const primary = predictions[0] ?? null;
+  const secondaryGuesses = predictions.slice(1, 3);
+  const primaryPct = toClampedPct(primary?.confidence);
+
+  const details = result.details ?? {};
+  const safetyKey = Object.hasOwn(SAFETY_BADGES, details.safety)
+    ? details.safety
+    : "Caution";
+  const safety = SAFETY_BADGES[safetyKey];
+  const isVenomous = !isLowConfidence && safetyKey === "Venomous";
+
+  const commonName =
+    details.commonName || primary?.commonName || "Unknown Species";
+  const scientificName = details.scientificName || "Unknown";
+  const rarity = details.rarity || "Unknown";
+  const regionsText =
+    Array.isArray(details.regions) && details.regions.length > 0
+      ? details.regions.join(", ")
+      : "Unknown";
+  const habitatText = details.habitat || "Unknown";
+  const tipText =
+    details.tip || details.habitat || DEFAULT_LOW_CONFIDENCE_TIP;
+  const summaryText = details.fallbackSummary || "No summary available.";
+
+  const imageAlt = isLowConfidence ? "Uploaded photo" : commonName;
+
+  return (
+    <article className="mx-auto w-full max-w-7xl">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* Left: Clean Specimen Photo */}
+        <div className="space-y-2.5 lg:col-span-7">
+          <div className="overflow-hidden rounded-2xl border border-slate-900/10 bg-white">
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={imageAlt}
+                className="aspect-[4/3] w-full object-cover"
+              />
+            ) : (
+              <div
+                className="flex aspect-[4/3] w-full items-center justify-center bg-slate-100 px-6 text-center"
+                role="img"
+                aria-label={imageAlt}
+              >
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
+                  No photo attached
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+            <span>Rarity: {rarity}</span>
+            <span>{isLowConfidence ? "Unconfirmed" : "Model Match"}</span>
+          </div>
+        </div>
+
+        {/* Right: Editorial Info Card */}
+        <div className="overflow-hidden rounded-2xl border border-slate-900/5 bg-white shadow-sm lg:col-span-5">
+          {isVenomous && (
+            <div className="flex items-center gap-2.5 bg-red-600 px-6 py-3 text-white lg:px-8">
+              <span aria-hidden="true" className="text-base leading-none">
+                ⚠️
+              </span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em]">
+                Venomous Species — Keep Safe Distance
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-6 p-6 lg:p-8">
+            {isLowConfidence ? (
+              <>
+                <header className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-amber-600"
+                    />
+                    Low Confidence
+                  </span>
+                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
+                    Not sure — try a closer, well-lit photo
+                  </h2>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    {summaryText}
+                  </p>
+                </header>
+
+                {primary && (
+                  <section
+                    aria-label="Closest guess"
+                    className="space-y-3 border-t border-slate-100 pt-5"
+                  >
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      Closest Guess
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="break-words text-sm font-medium text-[#14171A]">
+                          {primary.commonName || commonName}
+                        </span>
+                        <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
+                          {primaryPct}%
+                        </span>
+                      </div>
+                      <ConfidenceBar
+                        label={primary.commonName || commonName}
+                        pct={primaryPct}
+                        colorClass="bg-slate-400"
+                      />
+                    </div>
+                  </section>
+                )}
+
+                <dl className="space-y-3 border-t border-slate-100 pt-5">
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      Tip
+                    </dt>
+                    <dd className="mt-1 break-words text-sm text-slate-700">
+                      {tipText}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <>
+                <header className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${safety.pill}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${safety.dot}`}
+                      />
+                      {safety.label}
+                    </span>
+                  </div>
+
+                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
+                    {commonName}
+                  </h2>
+
+                  <p className="break-words text-sm italic text-slate-500">
+                    <span translate="no">{scientificName}</span>
+                  </p>
+                </header>
+
+                <p className="text-sm leading-relaxed text-slate-700">
+                  {summaryText}
+                </p>
+
+                {/* Top-3 Confidence Bars */}
+                <section
+                  aria-label="Match confidence"
+                  className="space-y-4 border-t border-slate-100 pt-5"
+                >
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    Top Matches
+                  </h3>
+
+                  {primary && (
+                    <div className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="break-words text-sm font-semibold text-[#14171A]">
+                          {commonName}
+                        </span>
+                        <span className="shrink-0 text-sm font-semibold tabular-nums text-[#14171A]">
+                          {primaryPct}%
+                        </span>
+                      </div>
+                      <ConfidenceBar
+                        label={commonName}
+                        pct={primaryPct}
+                        colorClass={safety.bar}
+                      />
+                    </div>
+                  )}
+
+                  {secondaryGuesses.map((guess, idx) => {
+                    const guessName = guess?.commonName || "Unknown";
+                    const pct = toClampedPct(guess?.confidence);
+                    return (
+                      <div
+                        key={guess?.speciesId || `${guessName}-${idx}`}
+                        className="space-y-1.5"
+                      >
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="break-words text-xs font-medium text-slate-700">
+                            {guessName}
+                          </span>
+                          <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
+                            {pct}%
+                          </span>
+                        </div>
+                        <ConfidenceBar
+                          label={guessName}
+                          pct={pct}
+                          colorClass="bg-slate-400"
+                        />
+                      </div>
+                    );
+                  })}
+                </section>
+
+                {/* Hairline-separated Metadata */}
+                <dl className="divide-y divide-slate-100 border-t border-slate-100">
+                  <div className="py-3.5">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      Regions
+                    </dt>
+                    <dd className="mt-1 break-words text-sm text-[#14171A]">
+                      {regionsText}
+                    </dd>
+                  </div>
+                  <div className="py-3.5">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      Habitat
+                    </dt>
+                    <dd className="mt-1 break-words text-sm text-[#14171A]">
+                      {habitatText}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={onReset}
+              disabled={disabled}
+              className="min-h-11 w-full touch-manipulation rounded-full bg-[#14171A] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#262B30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Scan Another Photo
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
