@@ -32,7 +32,7 @@
 ### Next step (Phase 1A)
 - Phase 1A — scaffold the Vite + React + Tailwind v4 frontend and build `ScannerUpload.jsx` with drag/drop, preview, and file validation.
 
-## Phase 1A — Mocked UI (Data + Upload) | 2026-12-22
+## Phase 1A — Mocked UI (Data + Upload) (22-12-2026)
 ### What Was Built
 - `frontend/src/mockData.js`: 4 mock `POST /identify` responses (`harmless`, `caution`, `venomous`, and `lowConfidence` < 0.60) matching the Phase 0 API contract.
 - `frontend/src/components/ScannerUpload.jsx`: Mobile-first upload component with drag-and-drop, file picker (`JPEG/PNG/WebP`), rear camera capture (`capture="environment"`), 5 MB + type validation, live preview, and **Clear / Retake**.
@@ -52,5 +52,20 @@
 - `npm run lint` (`oxlint`): 0 warnings, 0 errors
 - `npm run build` (`vite build`): passed (225ms)
 - Browser smoke test: Replace `App.jsx` temporarily to test valid upload, **Retake**, re-picking the same file, wrong file type error, >5 MB error, and mock JSON presets.
-### Next Step (Phase 1B)
+
+## Phase 1B - ui/ux phase (23-12-2026)
 - Main UI/UX phase: design the BioDex results card, colors, safety badges (`Harmless` / `Caution` / `Venomous`), confidence bars, and low-confidence retake screen before connecting the FastAPI backend.
+
+### What was build
+
+**What was built:** Completed Phase 1B of the BioDex frontend using React, Vite (`@vitejs/plugin-react` with Oxc), and Tailwind CSS v4 with zero extra packages. Redesigned `App.jsx` (alpine slate hero, `#F4F5F6` stone canvas, single-row non-wrapping dev-mode pill switcher, floating uploader dock, and 5-state machine: `idle` | `loading` | `identified` | `low_confidence` | `error` with `sr-only` `aria-live="polite"` and `URL.revokeObjectURL()` cleanup), restyled `ScannerUpload.jsx` to match the neutral design, and updated `PokedexCard.jsx` (`role="meter"` confidence bars with `scaleX` transforms and `tabular-nums`, `Harmless` / `Caution` / `Venomous` / `low_confidence` views, `translate="no"` on scientific names, and safe fallbacks).
+
+### Doubts & Key Takeaways
+
+**Key decision & why:** Kept the `POST /identify` contract (`status`, `topPredictions`, `details`, `gradCamImage: null`) and `species_db.json` grounding separate from the UI layout so future visual upgrades (hidden uploader drawer, frosted glass cards, anatomy/dimorphism tabs, and iNaturalist-style field logs) won't break the ML backend. Stuck with `@vitejs/plugin-react` (Oxc) instead of SWC.
+**Bug / snag & fix:** Fixed misaligned `BIODEX` hero, wrapping `ERROR` dev button, clashing emerald dashed uploader box, and missing accessible names on confidence bars (`role="progressbar"` -> `role="meter"` with `aria-label` and `aria-valuetext`). Added `if (!result) return null;`, `Object.hasOwn(SAFETY_BADGES, details.safety)`, prioritized `details.commonName || primary?.commonName`, fixed the `low_confidence` tip fallback, and noted desktop browsers ignore `capture="environment"` (test rear camera on mobile via `npm.cmd run preview -- --host` with two separate file/camera `<input>` refs).
+**Numbers / proof:** Verified 5 states (`Harmless`, `Caution`, `Venomous`, `Low Conf.`, `Error`);** pending final exit check before pushing (`npm.cmd run lint`, `npm.cmd run build` with 0 errors/warnings, invalid/5 MB upload check, mobile ~375–390 px layout check, mobile camera test, and GitHub commit/push).
+
+### Next step (Phase 2)
+
+* Phase 2 — build the FastAPI backend with `POST /identify`, connect the real ML model + `species_db.json` lookup, and replace `mockData.js` calls in `App.jsx` (save the glass-card UI, hidden uploader drawer, and anatomy tabs for after Phase 2 works end-to-end).
