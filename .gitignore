@@ -20,6 +20,9 @@ ml/data/*
 !ml/data/.gitkeep
 ml/checkpoints/*
 !ml/checkpoints/.gitkeep
+ml/models/
+*.pt
+*.pth
 backend/app/weights/*.pt
 backend/app/weights/*.pth
 backend/app/weights/*.ckpt

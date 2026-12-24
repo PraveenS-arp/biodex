@@ -108,7 +108,7 @@ def test_runner_up_venomous_warning_triggered() -> None:
     img_bytes = _make_image_bytes("PNG")
     response = client.post(
         "/identify",
-        files={"file": ("snake.png", img_bytes, "image/png")},
+        files={"file": ("insect.png", img_bytes, "image/png")},
     )
     assert response.status_code == 200
     data = response.json()
@@ -116,10 +116,10 @@ def test_runner_up_venomous_warning_triggered() -> None:
     assert data["details"]["safety"] == "Harmless"
     assert "safetyWarning" in data
     warning = data["safetyWarning"]
-    assert warning["speciesId"] == "bungarus_caeruleus"
+    assert warning["speciesId"] == "vespa_tropica"
     assert warning["safety"] == "Venomous"
     assert warning["confidence"] >= 0.15
-    assert "Common Krait" in warning["message"]
+    assert "Greater Banded Hornet" in warning["message"]
 
 
 def test_runner_up_venomous_below_threshold_no_warning(monkeypatch: Any) -> None:
@@ -129,18 +129,18 @@ def test_runner_up_venomous_below_threshold_no_warning(monkeypatch: Any) -> None
         _ = (image, species_db)
         return [
             {
-                "speciesId": "lycodon_aulicus",
-                "commonName": "Common Wolf Snake",
+                "speciesId": "amata_polymorpha",
+                "commonName": "Wasp Moth",
                 "confidence": 0.85,
             },
             {
-                "speciesId": "bungarus_caeruleus",
-                "commonName": "Common Krait",
+                "speciesId": "vespa_tropica",
+                "commonName": "Greater Banded Hornet",
                 "confidence": 0.10,
             },
             {
-                "speciesId": "calotes_versicolor",
-                "commonName": "Oriental Garden Lizard",
+                "speciesId": "polistes_wattii",
+                "commonName": "Indian Paper Wasp",
                 "confidence": 0.05,
             },
         ]
@@ -155,3 +155,4 @@ def test_runner_up_venomous_below_threshold_no_warning(monkeypatch: Any) -> None
     data = response.json()
     assert data["status"] == "identified"
     assert "safetyWarning" not in data
+    

@@ -20,7 +20,7 @@ const DEV_PRESETS = [
 const HERO_CARDS = [
   {
     key: "harmless",
-    title: "Monarch",
+    title: "Plain Tiger",
     subtitle: "Harmless",
     badge: "bg-emerald-500",
     bg: "from-[#2d4a44] to-[#1d312d]",
@@ -38,12 +38,12 @@ const HERO_CARDS = [
   },
   {
     key: "venomous",
-    title: "Krait",
+    title: "Banded Hornet",
     subtitle: "Venomous",
     badge: "bg-red-500",
     bg: "from-[#5a2b2b] to-[#321717]",
     iconPath:
-      "M5 17c2-4 5-2 7-6s5-4 7-3M19 8l-2 2M19 8l-1 3",
+      "M12 4v16M9 7l3-2 3 2M7 10c-2 0-3 1.5-3 3s2 2.5 4 2M17 10c2 0 3 1.5 3 3s-2 2.5-4 2M9 12h6M9.5 15.5h5",
   },
 ];
 
@@ -348,8 +348,8 @@ export default function App() {
                 Identify Wildlife in Seconds
               </h1>
               <p className="max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
-                Snap or upload a photo of an insect or animal for instant
-                species recognition and safety guidance.
+                Snap or upload a photo of an insect for instant species
+                recognition and safety guidance.
               </p>
               <div className="pt-1">
                 <button

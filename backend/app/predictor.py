@@ -20,9 +20,9 @@ def predict(
     _ = image  # Reserved for real model preprocessing & inference.
 
     mock_ranking = [
-        ("lycodon_aulicus", 0.72),
-        ("bungarus_caeruleus", 0.21),
-        ("calotes_versicolor", 0.07),
+        ("amata_polymorpha", 0.72),
+        ("vespa_tropica", 0.21),
+        ("polistes_wattii", 0.07),
     ]
 
     predictions: list[dict[str, Any]] = []

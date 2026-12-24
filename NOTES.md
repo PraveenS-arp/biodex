@@ -10,6 +10,7 @@
 - **Phase 1B Accessibility & Data Safety (2026-12-23):** Implemented an explicit 5-state machine (`idle | loading | identified | low_confidence | error`) with scoped `sr-only` `aria-live="polite"` announcements, `role="meter"` confidence bars (`aria-label`, `aria-valuetext`, GPU-smooth `scaleX`, `tabular-nums`, `motion-reduce:transition-none`), `Object.hasOwn` safety lookup, `translate="no"` on scientific names, `"Model Match"` labeling, and `URL.revokeObjectURL()` cleanup.
 - **Phase 1B Mobile Camera Fix (2026-12-23):** Kept two separate refs and hidden `<input>` elements in `ScannerUpload.jsx` (`accept="image/jpeg,image/png,image/webp"` for file upload, `accept="image/*" capture="environment"` for rear camera) and cleared `event.target.value = ""` on every selection so re-picking the same file fires `onChange`.
 - **Phase 2 Stub-First Backend (2026-12-24):** Built the real FastAPI `POST /identify` contract, validation, and `species_db.json` lookup using a lightweight stub predictor before introducing heavy PyTorch/timm weights, so the entire frontend ↔ backend pipeline could be tested end-to-end early.
+- **Insects-Only Scope Pivot (2026-12-24):** Narrowed BioDex v1 to 20 Indian backyard/garden insect species (common to lesser-known, including two mimic/stinging look-alike pairs: `episyrphus_balteatus` vs. `polistes_wattii`, and `amata_polymorpha` vs. `vespa_tropica`). Removed snakes/lizards so MobileNetV3-Small focuses on fine-grained insect features. Kept `safety_level` enum (`Harmless` | `Caution` | `Venomous`) with `Venomous` covering high-risk stingers/chemical irritants (`vespa_tropica`, `mylabris_pustulata`).
 
 ---
 
@@ -23,7 +24,7 @@
 - **Model version:**
 - **Overall Accuracy / Macro-F1:**
 - **Look-alike Pair 1 (Hoverfly vs. Paper Wasp) precision/recall:**
-- **Look-alike Pair 2 (Wolf Snake vs. Krait) precision/recall:**
+- **Look-alike Pair 2 (Wasp Moth vs. Greater Banded Hornet) precision/recall:**
 - **Confusion matrix highlights:**
 
 ## Known Failure Cases

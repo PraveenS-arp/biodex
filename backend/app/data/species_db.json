@@ -1,56 +1,362 @@
 {
-  "lycodon_aulicus": {
-    "species_id": "lycodon_aulicus",
-    "common_name": "Common Wolf Snake",
-    "scientific_name": "Lycodon aulicus",
+  "episyrphus_balteatus": {
+    "species_id": "episyrphus_balteatus",
+    "common_name": "Marmalade Hoverfly",
+    "scientific_name": "Episyrphus balteatus",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Nepal", "Europe", "Asia"],
+    "short_summary": "A harmless, nectar-feeding fly that mimics wasp stripes to deter predators and frequently hovers motionless above garden flowers.",
+    "identification_tips": [
+      "Only one pair of wings and very short, stubby antennae typical of flies.",
+      "Large eyes covering most of the head and double black bands across orange abdominal segments.",
+      "Hovers smoothly in mid-air before darting sharply sideways."
+    ],
+    "look_alike_ids": ["polistes_wattii"],
+    "safety_note": "Completely harmless—cannot bite or sting. Double-check wing count and hovering behavior before assuming it is a wasp.",
+    "habitat": "Gardens, flowerbeds, farms, forest edges, and urban parks",
+    "active_time": "Diurnal"
+  },
+  "polistes_wattii": {
+    "species_id": "polistes_wattii",
+    "common_name": "Indian Paper Wasp",
+    "scientific_name": "Polistes wattii",
+    "rarity": "Common",
+    "safety_level": "Caution",
+    "regions": ["India", "Pakistan", "Afghanistan", "Middle East"],
+    "short_summary": "A slender, yellowish-brown social wasp that builds open umbrella-shaped papery nests under eaves, balconies, and tree branches.",
+    "identification_tips": [
+      "Two pairs of wings folded lengthwise at rest and long, elbowed antennae.",
+      "Narrow pinched waist and long legs that dangle loosely in flight.",
+      "Uniform yellow-orange body with thin dark brown rings on the abdomen."
+    ],
+    "look_alike_ids": ["episyrphus_balteatus", "vespa_tropica"],
+    "safety_note": "Can deliver a painful sting if its nest is disturbed. Observe from a distance and never swat or spray nests directly.",
+    "habitat": "Building eaves, balconies, shrubs, gardens, and open woodlands",
+    "active_time": "Diurnal"
+  },
+  "amata_polymorpha": {
+    "species_id": "amata_polymorpha",
+    "common_name": "Wasp Moth",
+    "scientific_name": "Amata polymorpha",
     "rarity": "Uncommon",
     "safety_level": "Harmless",
-    "regions": ["India", "Sri Lanka", "Pakistan", "Nepal", "Bangladesh"],
-    "short_summary": "A slender, non-venomous nocturnal snake frequently found around garden walls and homes where it hunts geckos.",
+    "regions": ["India", "Sri Lanka", "Southeast Asia"],
+    "short_summary": "A day-flying moth with translucent-spotted black wings and bright yellow bands that mimics stinging wasps and hornets for protection.",
     "identification_tips": [
-      "White or yellowish bands typically begin right behind the head and break up along the back.",
-      "Relatively small, rounded head with glossy brown-grey scales.",
-      "Often confused with the venomous Common Krait."
+      "Feathery or thread-like moth antennae without a sharp elbow bend.",
+      "Dark wings dotted with clear, window-like translucent patches.",
+      "Flutters slowly near foliage and lacks a narrow pinched wasp waist."
     ],
-    "look_alike_ids": ["bungarus_caeruleus"],
-    "safety_note": "Non-venomous, though it may bite defensively if cornered. Give it space and verify identity with an expert because it mimics the Common Krait.",
-    "habitat": "Garden walls, sheds, leaf litter, urban yards",
-    "active_time": "Nocturnal"
+    "look_alike_ids": ["vespa_tropica"],
+    "safety_note": "Harmless moth with no stinger. Do not attempt to handle until you are certain it is not a hornet.",
+    "habitat": "Garden hedges, grassy paths, scrublands, and wooded edges",
+    "active_time": "Diurnal"
   },
-  "bungarus_caeruleus": {
-    "species_id": "bungarus_caeruleus",
-    "common_name": "Common Krait",
-    "scientific_name": "Bungarus caeruleus",
-    "rarity": "Rare",
+  "vespa_tropica": {
+    "species_id": "vespa_tropica",
+    "common_name": "Greater Banded Hornet",
+    "scientific_name": "Vespa tropica",
+    "rarity": "Uncommon",
     "safety_level": "Venomous",
-    "regions": ["India", "Sri Lanka", "Pakistan", "Bangladesh"],
-    "short_summary": "A highly venomous nocturnal snake native to the Indian subcontinent. Bites can be life-threatening and require immediate emergency care.",
+    "regions": ["India", "Sri Lanka", "Nepal", "Bangladesh", "Southeast Asia"],
+    "short_summary": "A large, powerful hornet with a bold yellow-orange abdominal band that raids paper wasp nests and delivers potent defensive stings.",
     "identification_tips": [
-      "Glossy blue-black body with thin, paired white crossbars that start further down the body.",
-      "Noticeably enlarged hexagonal scales running along the center of the spine.",
-      "Do not approach closely to inspect scales."
+      "Heavy, glossy dark brown body with one wide bright yellow-orange band across the abdomen.",
+      "Large head and deep reddish-brown thorax compared to smaller paper wasps.",
+      "Produces a loud, low-pitched buzz when approaching."
     ],
-    "look_alike_ids": ["lycodon_aulicus"],
-    "safety_note": "HIGH RISK: Keep several meters away and never attempt to catch or kill it. In case of a bite, immobilize the limb and seek emergency medical care immediately.",
-    "habitat": "Tall grass, rodent burrows, stone piles, rural and peri-urban edges",
-    "active_time": "Nocturnal"
+    "look_alike_ids": ["polistes_wattii", "amata_polymorpha", "apis_dorsata"],
+    "safety_note": "HIGH RISK STINGER: Keep several meters away from nests and foraging workers. Multiple stings can cause severe allergic or toxic reactions—seek emergency care if stung repeatedly or experiencing swelling/breathing trouble.",
+    "habitat": "Forest edges, orchards, tall trees, rural eaves, and overgrown yards",
+    "active_time": "Diurnal"
   },
-  "calotes_versicolor": {
-    "species_id": "calotes_versicolor",
-    "common_name": "Oriental Garden Lizard",
-    "scientific_name": "Calotes versicolor",
+  "danaus_chrysippus": {
+    "species_id": "danaus_chrysippus",
+    "common_name": "Plain Tiger Butterfly",
+    "scientific_name": "Danaus chrysippus",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Pakistan", "Africa", "Southeast Asia"],
+    "short_summary": "One of India's most recognizable orange-and-black butterflies, often fluttering lazily around open sunlit lawns and milkweed plants.",
+    "identification_tips": [
+      "Bright tawny-orange wings edged in black with a row of white spots.",
+      "Black wingtips marked with a clear diagonal bar of white patches.",
+      "Slow, gliding flight pattern near low flowering plants."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Harmless to observe. Avoid touching its delicate wing scales.",
+    "habitat": "Open lawns, gardens, roadsides, fields, and coastal scrub",
+    "active_time": "Diurnal"
+  },
+  "papilio_polytes": {
+    "species_id": "papilio_polytes",
+    "common_name": "Common Mormon Butterfly",
+    "scientific_name": "Papilio polytes",
     "rarity": "Common",
     "safety_level": "Harmless",
     "regions": ["India", "Sri Lanka", "Nepal", "Bangladesh", "Southeast Asia"],
-    "short_summary": "A common, harmless agamid lizard often seen basking on garden shrubs, walls, and tree trunks across South Asia.",
+    "short_summary": "A sleek black swallowtail butterfly commonly seen visiting citrus plants and backyard flowers across India.",
     "identification_tips": [
-      "Long slender tail and spiny crest running along the neck and upper back.",
-      "Color shifts from light brown to reddish-orange around the head during breeding season.",
-      "Active during the day and frequently nods its head as a territorial display."
+      "Velvety black wings with a neat band of white spots across the hindwings.",
+      "Distinct slender tails extending from the rear edge of each hindwing.",
+      "Some females mimic red-bodied swallowtails with crimson hindwing spots."
     ],
     "look_alike_ids": [],
-    "safety_note": "Harmless to humans. Observe without catching or disturbing it, as it helps control garden insects.",
-    "habitat": "Gardens, hedges, open woodlands, parks, and tree trunks",
+    "safety_note": "Completely harmless garden pollinator.",
+    "habitat": "Backyards with citrus trees, parks, orchards, and shrubland",
+    "active_time": "Diurnal"
+  },
+  "papilio_demoleus": {
+    "species_id": "papilio_demoleus",
+    "common_name": "Lime Swallowtail",
+    "scientific_name": "Papilio demoleus",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Pakistan", "Middle East", "Southeast Asia"],
+    "short_summary": "A striking yellow-and-black tailless swallowtail butterfly that frequents lime, lemon, and curry leaf trees.",
+    "identification_tips": [
+      "Intricate creamy-yellow speckles and bands across charcoal-black wings.",
+      "Two small red-and-blue eyespots along the inner edge of the hindwings.",
+      "Lacks the long hindwing tails seen on many other swallowtails."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Harmless butterfly. Its caterpillars feed on citrus leaves.",
+    "habitat": "Home gardens, citrus orchards, parks, and open fields",
+    "active_time": "Diurnal"
+  },
+  "apis_dorsata": {
+    "species_id": "apis_dorsata",
+    "common_name": "Giant Honey Bee",
+    "scientific_name": "Apis dorsata",
+    "rarity": "Common",
+    "safety_level": "Caution",
+    "regions": ["India", "Sri Lanka", "Nepal", "Southeast Asia"],
+    "short_summary": "A large wild honey bee famous for building massive single open-air combs on tall tree branches, cliffs, and high building ledges.",
+    "identification_tips": [
+      "Noticeably larger than common honey bees with golden-orange abdomen bands and dark wing tips.",
+      "Forms exposed curtain-like colonies hanging beneath ledges or branches.",
+      "Generally calm while foraging individually on flowers."
+    ],
+    "look_alike_ids": ["apis_cerana", "vespa_tropica"],
+    "safety_note": "Defends its exposed nest aggressively if provoked by smoke, vibration, or stones. Keep well clear of hanging combs.",
+    "habitat": "Tall trees, urban apartment ledges, cliffs, and parks",
+    "active_time": "Diurnal"
+  },
+  "apis_cerana": {
+    "species_id": "apis_cerana",
+    "common_name": "Indian Honey Bee",
+    "scientific_name": "Apis cerana",
+    "rarity": "Common",
+    "safety_level": "Caution",
+    "regions": ["India", "Sri Lanka", "Nepal", "East Asia", "Southeast Asia"],
+    "short_summary": "A smaller, gentle native cavity-nesting honey bee essential for pollinating backyard vegetables, mangoes, and wildflowers.",
+    "identification_tips": [
+      "Compact golden-brown body with crisp dark stripes across the abdomen.",
+      "Smaller and calmer than the Giant Honey Bee.",
+      "Nests inside hollow trees, wall cavities, or wooden beehives."
+    ],
+    "look_alike_ids": ["apis_dorsata"],
+    "safety_note": "Rarely aggressive while foraging, but may sting if squeezed or if its nest entrance is blocked.",
+    "habitat": "Gardens, orchards, farms, wall cavities, and light forests",
+    "active_time": "Diurnal"
+  },
+  "xylocopa_latipes": {
+    "species_id": "xylocopa_latipes",
+    "common_name": "Tropical Carpenter Bee",
+    "scientific_name": "Xylocopa latipes",
+    "rarity": "Uncommon",
+    "safety_level": "Caution",
+    "regions": ["India", "Sri Lanka", "Southeast Asia"],
+    "short_summary": "One of the largest bees in India, instantly recognizable by its glossy jet-black body and iridescent metallic blue-green wings.",
+    "identification_tips": [
+      "Massive, plump black body with a shiny hairless abdomen.",
+      "Wings shimmer metallic blue, teal, or violet in sunlight.",
+      "Hovers loudly around wooden beams and large garden blossoms."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Solitary and mostly peaceful; males cannot sting, though females may sting if handled or trapped.",
+    "habitat": "Flowering vines, deadwood, pergolas, orchards, and wooded gardens",
+    "active_time": "Diurnal"
+  },
+  "coccinella_transversalis": {
+    "species_id": "coccinella_transversalis",
+    "common_name": "Transverse Ladybird",
+    "scientific_name": "Coccinella transversalis",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Bangladesh", "Southeast Asia", "Australia"],
+    "short_summary": "A bright red-orange dome-shaped ladybird beetle patterned with jagged black wavy bands, prized for eating garden aphids.",
+    "identification_tips": [
+      "Smooth, glossy red or orange wing covers with wavy transverse black stripes instead of simple dots.",
+      "Tiny black head plate edged with white corner spots.",
+      "Walks steadily along stems and leaf undersides."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Completely harmless and beneficial to garden plants.",
+    "habitat": "Vegetable beds, flowering shrubs, crop fields, and backyard pots",
+    "active_time": "Diurnal"
+  },
+  "pantala_flavescens": {
+    "species_id": "pantala_flavescens",
+    "common_name": "Wandering Glider Dragonfly",
+    "scientific_name": "Pantala flavescens",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Worldwide (tropical and temperate)"],
+    "short_summary": "A tireless golden-amber dragonfly famous for appearing in huge swarms after Indian monsoon rains and migrating across oceans.",
+    "identification_tips": [
+      "Golden-yellow to reddish abdomen with broad, transparent wings held flat at rest.",
+      "Enlarged reddish-brown compound eyes and fast, gliding flight high over open ground.",
+      "Rarely perches for long during warm afternoons."
+    ],
+    "look_alike_ids": ["rhyothemis_variegata"],
+    "safety_note": "Harmless to humans and helps keep mosquito populations down.",
+    "habitat": "Open fields, ponds, rooftops, roadsides, and post-monsoon lawns",
+    "active_time": "Diurnal"
+  },
+  "periplaneta_americana": {
+    "species_id": "periplaneta_americana",
+    "common_name": "American Cockroach",
+    "scientific_name": "Periplaneta americana",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Worldwide"],
+    "short_summary": "A large reddish-brown nocturnal cockroach commonly found around damp drains, basements, and outdoor leaf litter.",
+    "identification_tips": [
+      "Glossy reddish-brown body with a pale yellow border framing the shield behind the head.",
+      "Very long, sweeping antennae and spiny back legs built for rapid sprinting.",
+      "Full wings covering the abdomen; occasionally glides short distances."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Does not bite or sting, though it can carry surface bacteria and trigger allergies—avoid bare-hand contact.",
+    "habitat": "Drains, damp basements, sheds, kitchens, and warm outdoor crevices",
+    "active_time": "Nocturnal"
+  },
+  "hierodula_patellifera": {
+    "species_id": "hierodula_patellifera",
+    "common_name": "Indo-Pacific Praying Mantis",
+    "scientific_name": "Hierodula patellifera",
+    "rarity": "Uncommon",
+    "safety_level": "Harmless",
+    "regions": ["India", "Nepal", "East Asia", "Southeast Asia"],
+    "short_summary": "A camouflaged green or brown ambush predator with triangular pivoting head and folded raptorial forelegs.",
+    "identification_tips": [
+      "Elongated thorax and triangular head capable of turning sharply to track movement.",
+      "Spined front legs held folded together as if praying.",
+      "Often displays a small pale dot on the middle of each forewing."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Harmless to humans and beneficial for controlling pest insects. Do not squeeze or startle it.",
+    "habitat": "Garden bushes, tall grass, hedges, potted plants, and trees",
+    "active_time": "Diurnal"
+  },
+  "gryllus_bimaculatus": {
+    "species_id": "gryllus_bimaculatus",
+    "common_name": "Two-Spotted Field Cricket",
+    "scientific_name": "Gryllus bimaculatus",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Africa", "Mediterranean", "Southeast Asia"],
+    "short_summary": "A sturdy black night-singing cricket recognized by the two pale yellow spots near the base of its wings.",
+    "identification_tips": [
+      "Broad glossy black body with two distinct cream-yellow spots at the front edge of the wings.",
+      "Powerful enlarged hind legs for jumping and long hair-like antennae.",
+      "Males chirp rhythmically after dusk by rubbing their wings together."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Harmless to humans.",
+    "habitat": "Under stones, dry grass, cracks in soil, lawns, and garden borders",
+    "active_time": "Nocturnal"
+  },
+  "mylabris_pustulata": {
+    "species_id": "mylabris_pustulata",
+    "common_name": "Orange Blister Beetle",
+    "scientific_name": "Mylabris pustulata",
+    "rarity": "Uncommon",
+    "safety_level": "Venomous",
+    "regions": ["India", "Sri Lanka", "Southeast Asia"],
+    "short_summary": "A striking black-and-orange flower beetle that secretes cantharidin, a chemical irritant capable of causing painful skin blisters on contact.",
+    "identification_tips": [
+      "Long cylindrical black body with bold bright orange-red crossbands across the wing covers.",
+      "Straight, segmented antennae and a distinct soft-bodied beetle profile.",
+      "Frequently found feeding slowly on hibiscus, okra, or wild gourd blossoms."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "CHEMICAL IRRITANT (DO NOT TOUCH): Never crush or brush off against bare skin—cantharidin droplets cause severe burning blisters. Shake off gently with a leaf or paper and wash skin immediately if contacted.",
+    "habitat": "Hibiscus shrubs, vegetable gardens, flowering crops, and roadsides",
+    "active_time": "Diurnal"
+  },
+  "dysdercus_cingulatus": {
+    "species_id": "dysdercus_cingulatus",
+    "common_name": "Red Cotton Bug",
+    "scientific_name": "Dysdercus cingulatus",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Bangladesh", "Southeast Asia", "Australia"],
+    "short_summary": "A vivid red-and-white seed bug marked with twin black dots that gathers in small clusters on hibiscus and cotton plants.",
+    "identification_tips": [
+      "Bright scarlet body striped underneath with crisp white rings.",
+      "Two neat black circular spots centered on the orange-red forewings and black rear wingtips.",
+      "Often seen in mating pairs joined end-to-end."
+    ],
+    "look_alike_ids": ["mylabris_pustulata"],
+    "safety_note": "Harmless to humans—does not bite or blister skin. Unlike the blister beetle, it has a flat diamond-like shape with white abdominal stripes.",
+    "habitat": "Hibiscus bushes, cotton fields, silk-cotton trees, and sunny gardens",
+    "active_time": "Diurnal"
+  },
+  "macroglossum_belis": {
+    "species_id": "macroglossum_belis",
+    "common_name": "Common Hummingbird Hawk-Moth",
+    "scientific_name": "Macroglossum belis",
+    "rarity": "Uncommon",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "China", "Southeast Asia"],
+    "short_summary": "A fast, day-flying moth that hovers right beside flowers sipping nectar with a long curled tongue, often mistaken for a tiny hummingbird.",
+    "identification_tips": [
+      "Plump greyish-brown body with bold yellow-orange flashes on the hindwings during flight.",
+      "Distinct fan-like tuft of black-and-white bristles at the tip of the abdomen.",
+      "Hovers loudly with wings moving in a blur and an extended slender proboscis."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Completely harmless pollinator.",
+    "habitat": "Flower gardens, lantana hedges, parks, and open woodland edges",
+    "active_time": "Diurnal"
+  },
+  "rhyothemis_variegata": {
+    "species_id": "rhyothemis_variegata",
+    "common_name": "Common Picture Wing Dragonfly",
+    "scientific_name": "Rhyothemis variegata",
+    "rarity": "Uncommon",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Nepal", "Bangladesh", "Southeast Asia"],
+    "short_summary": "A delicate butterfly-like dragonfly whose wings look painted with dark brown patches and translucent golden glass windows.",
+    "identification_tips": [
+      "Broad, heavily patterned wings splashed with dark brown and bright golden-amber patches.",
+      "Weak, fluttering flight resembling a butterfly more than a typical fast dragonfly.",
+      "Perches openly on reeds and grass stems near calm water."
+    ],
+    "look_alike_ids": ["pantala_flavescens"],
+    "safety_note": "Completely harmless dragonfly.",
+    "habitat": "Ponds, paddy fields, marshes, lakesides, and monsoon wetlands",
+    "active_time": "Diurnal"
+  },
+  "sternocera_chrysis": {
+    "species_id": "sternocera_chrysis",
+    "common_name": "Jewel Beetle",
+    "scientific_name": "Sternocera chrysis",
+    "rarity": "Rare",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Pakistan", "Southeast Asia"],
+    "short_summary": "A dazzling metallic green-and-copper beetle prized across South Asia for its mirror-like iridescent wing covers that shimmer in direct sun.",
+    "identification_tips": [
+      "Heavy bullet-shaped thorax gleaming emerald green with metallic copper-brown wing covers.",
+      "Smooth, hardened shell that reflects bright sunlight like polished jewelry.",
+      "Most often spotted clinging to acacia or thorny scrub branches during monsoon months."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Completely harmless; observe without capturing or collecting.",
+    "habitat": "Dry deciduous scrub, acacia trees, rural hedgerows, and forested hills",
     "active_time": "Diurnal"
   }
 }
