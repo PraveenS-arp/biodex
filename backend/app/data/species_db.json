@@ -5,6 +5,7 @@
     "scientific_name": "Lycodon aulicus",
     "rarity": "Uncommon",
     "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Pakistan", "Nepal", "Bangladesh"],
     "short_summary": "A slender, non-venomous nocturnal snake frequently found around garden walls and homes where it hunts geckos.",
     "identification_tips": [
       "White or yellowish bands typically begin right behind the head and break up along the back.",
@@ -22,6 +23,7 @@
     "scientific_name": "Bungarus caeruleus",
     "rarity": "Rare",
     "safety_level": "Venomous",
+    "regions": ["India", "Sri Lanka", "Pakistan", "Bangladesh"],
     "short_summary": "A highly venomous nocturnal snake native to the Indian subcontinent. Bites can be life-threatening and require immediate emergency care.",
     "identification_tips": [
       "Glossy blue-black body with thin, paired white crossbars that start further down the body.",
@@ -32,5 +34,23 @@
     "safety_note": "HIGH RISK: Keep several meters away and never attempt to catch or kill it. In case of a bite, immobilize the limb and seek emergency medical care immediately.",
     "habitat": "Tall grass, rodent burrows, stone piles, rural and peri-urban edges",
     "active_time": "Nocturnal"
+  },
+  "calotes_versicolor": {
+    "species_id": "calotes_versicolor",
+    "common_name": "Oriental Garden Lizard",
+    "scientific_name": "Calotes versicolor",
+    "rarity": "Common",
+    "safety_level": "Harmless",
+    "regions": ["India", "Sri Lanka", "Nepal", "Bangladesh", "Southeast Asia"],
+    "short_summary": "A common, harmless agamid lizard often seen basking on garden shrubs, walls, and tree trunks across South Asia.",
+    "identification_tips": [
+      "Long slender tail and spiny crest running along the neck and upper back.",
+      "Color shifts from light brown to reddish-orange around the head during breeding season.",
+      "Active during the day and frequently nods its head as a territorial display."
+    ],
+    "look_alike_ids": [],
+    "safety_note": "Harmless to humans. Observe without catching or disturbing it, as it helps control garden insects.",
+    "habitat": "Gardens, hedges, open woodlands, parks, and tree trunks",
+    "active_time": "Diurnal"
   }
 }

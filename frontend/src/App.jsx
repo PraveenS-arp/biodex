@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { identifySpecies } from "./api";
 import ScannerUpload from "./components/ScannerUpload";
 import PokedexCard from "./components/PokedexCard";
 import {
@@ -97,6 +98,7 @@ function LoadingSkeleton() {
 export default function App() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [preset, setPreset] = useState("harmless");
+  const [useMockMode, setUseMockMode] = useState(false);
   // State machine: "idle" | "loading" | "identified" | "low_confidence" | "error"
   const [status, setStatus] = useState("idle");
   const [result, setResult] = useState(null);
@@ -104,6 +106,8 @@ export default function App() {
   const [liveMessage, setLiveMessage] = useState("");
 
   const scanTimerRef = useRef(null);
+  const requestIdRef = useRef(0);
+  const lastFileRef = useRef(null);
   const dockRef = useRef(null);
 
   useEffect(() => {
@@ -119,14 +123,31 @@ export default function App() {
     };
   }, []);
 
+  const applyResult = (data) => {
+    setResult(data);
+    if (data.status === "low_confidence") {
+      setStatus("low_confidence");
+      setLiveMessage("Low confidence result");
+    } else {
+      setStatus("identified");
+      const commonName =
+        data.topPredictions?.[0]?.commonName ||
+        data.details?.commonName ||
+        "Unknown species";
+      setLiveMessage(`Scan complete: ${commonName}`);
+    }
+  };
+
   const runMockScan = (nextPreset = preset) => {
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+    const reqId = ++requestIdRef.current;
 
     setStatus("loading");
     setErrorMessage("");
     setLiveMessage("Scanning…");
 
     scanTimerRef.current = setTimeout(() => {
+      if (reqId !== requestIdRef.current) return;
       const selected = DEV_PRESETS.find((item) => item.key === nextPreset);
       if (!selected || !selected.data) {
         const message = "Unable to identify this photo. Please try again.";
@@ -137,24 +158,40 @@ export default function App() {
         return;
       }
 
-      const data = selected.data;
-      setResult(data);
-
-      if (data.status === "low_confidence") {
-        setStatus("low_confidence");
-        setLiveMessage("Low confidence result");
-      } else {
-        setStatus("identified");
-        const commonName =
-          data.topPredictions?.[0]?.commonName || "Unknown species";
-        setLiveMessage(`Scan complete: ${commonName}`);
-      }
+      applyResult(selected.data);
     }, 650);
+  };
+
+  const runLiveScan = async (file) => {
+    if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+    const reqId = ++requestIdRef.current;
+
+    setStatus("loading");
+    setErrorMessage("");
+    setLiveMessage("Scanning…");
+
+    try {
+      const data = await identifySpecies(file);
+      if (reqId !== requestIdRef.current) return;
+      applyResult(data);
+    } catch (err) {
+      if (reqId !== requestIdRef.current) return;
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to identify this photo. Please try again.";
+      setResult(null);
+      setErrorMessage(message);
+      setStatus("error");
+      setLiveMessage(message);
+    }
   };
 
   const handleFileSelect = (file) => {
     if (!file) {
+      requestIdRef.current += 1;
       if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+      lastFileRef.current = null;
       setPreviewUrl(null);
       setResult(null);
       setErrorMessage("");
@@ -162,19 +199,33 @@ export default function App() {
       setLiveMessage("");
       return;
     }
+    lastFileRef.current = file;
     setPreviewUrl(URL.createObjectURL(file));
-    runMockScan(preset);
+    if (useMockMode) {
+      runMockScan(preset);
+    } else {
+      runLiveScan(file);
+    }
   };
 
   const handlePresetChange = (key) => {
+    setUseMockMode(true);
     setPreset(key);
-    if (status !== "idle") {
-      runMockScan(key);
+    runMockScan(key);
+  };
+
+  const handleRetry = () => {
+    if (useMockMode || !lastFileRef.current) {
+      runMockScan(preset);
+    } else {
+      runLiveScan(lastFileRef.current);
     }
   };
 
   const handleReset = () => {
+    requestIdRef.current += 1;
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
+    lastFileRef.current = null;
     setPreviewUrl(null);
     setResult(null);
     setErrorMessage("");
@@ -241,14 +292,31 @@ export default function App() {
               </span>
             </div>
 
-            {/* Single-line horizontal dev mode pill bar */}
+            {/* Single-line horizontal mode & dev preset pill bar */}
             <div
               role="group"
-              aria-label="Dev mode preset selector"
+              aria-label="Live API and dev mode preset selector"
               className="flex flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/15 p-1 backdrop-blur-md"
             >
+              <button
+                type="button"
+                aria-pressed={!useMockMode}
+                disabled={status === "loading"}
+                onClick={() => setUseMockMode(false)}
+                className={`min-h-11 shrink-0 touch-manipulation rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E5260] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  !useMockMode
+                    ? "bg-emerald-500 text-white shadow-sm"
+                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                Live API
+              </button>
+              <span
+                aria-hidden="true"
+                className="mx-0.5 h-5 w-px shrink-0 bg-white/25"
+              />
               {DEV_PRESETS.map((item) => {
-                const isActive = preset === item.key;
+                const isActive = useMockMode && preset === item.key;
                 return (
                   <button
                     key={item.key}
@@ -448,7 +516,7 @@ export default function App() {
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="button"
-                onClick={() => runMockScan(preset)}
+                onClick={handleRetry}
                 className="min-h-11 flex-1 touch-manipulation rounded-full bg-[#14171A] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#262B30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Retry

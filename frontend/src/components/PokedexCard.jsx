@@ -83,6 +83,10 @@ export default function PokedexCard({
   const tipText =
     details.tip || details.habitat || DEFAULT_LOW_CONFIDENCE_TIP;
   const summaryText = details.fallbackSummary || "No summary available.";
+  const safetyWarningMessage =
+    typeof result.safetyWarning === "string"
+      ? result.safetyWarning
+      : result.safetyWarning?.message || null;
 
   const imageAlt = isLowConfidence ? "Uploaded photo" : commonName;
 
@@ -127,6 +131,23 @@ export default function PokedexCard({
               <span className="text-xs font-semibold uppercase tracking-[0.14em]">
                 Venomous Species — Keep Safe Distance
               </span>
+            </div>
+          )}
+
+          {safetyWarningMessage && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 border-b border-amber-200 bg-amber-50 px-6 py-3.5 text-amber-950 lg:px-8"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-base leading-none text-amber-700"
+              >
+                ⚠️
+              </span>
+              <p className="text-xs font-medium leading-relaxed">
+                {safetyWarningMessage}
+              </p>
             </div>
           )}
 
