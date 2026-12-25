@@ -108,6 +108,7 @@
 - **CMD vs. PowerShell:** Used `copy .env.example .env` instead of `Copy-Item` in Command Prompt and chose `No` when prompted to overwrite an existing `.env`.
 - **`ModuleNotFoundError: No module named 'app'`:** Running bare `pytest -v` missed `backend/` on `sys.path`. Fixed by running `python -m pytest -v` (or adding `pythonpath = .` in `backend/pytest.ini`).
 - **Git sync:** Handled rejected `git push origin main` (`fetch first`) due to remote commits before pushing Phase 2.
+- <img width="802" height="893" alt="Screenshot 2026-12-24 120629" src="https://github.com/user-attachments/assets/0bd968a1-1bfb-40aa-97cc-8b9fa9a99a87" />
 
 **Verification**
 - `species_db.json`: Verified required keys (`commonName`, `scientificName`, `rarity`, `safety`, `regions`, `habitat`, `fallbackSummary`) and valid `safety` values.
