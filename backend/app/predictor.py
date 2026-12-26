@@ -1,8 +1,7 @@
-"""Swappable species prediction module.
+"""Swappable species prediction adapter.
 
-Currently returns deterministic top-3 mock predictions using species IDs from
-`species_db.json`. Replace the implementation of `predict()` when loading
-fine-tuned MobileNetV3 weights.
+Delegates image classification to `app.classifier.classify()` and maps raw
+`{species_id, confidence}` predictions to the grounded `POST /identify` shape.
 """
 
 from __future__ import annotations
@@ -11,22 +10,19 @@ from typing import Any
 
 from PIL import Image
 
+from app import classifier
+
 
 def predict(
     image: Image.Image,
     species_db: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Return top-3 predicted species sorted by descending confidence."""
-    _ = image  # Reserved for real model preprocessing & inference.
-
-    mock_ranking = [
-        ("amata_polymorpha", 0.72),
-        ("vespa_tropica", 0.21),
-        ("polistes_wattii", 0.07),
-    ]
+    raw_predictions = classifier.classify(image, top_k=3)
 
     predictions: list[dict[str, Any]] = []
-    for species_id, confidence in mock_ranking:
+    for item in raw_predictions:
+        species_id = item.get("species_id", "")
         entry = species_db.get(species_id)
         if not entry:
             continue
@@ -34,7 +30,7 @@ def predict(
             {
                 "speciesId": entry["species_id"],
                 "commonName": entry["common_name"],
-                "confidence": round(float(confidence), 4),
+                "confidence": round(float(item.get("confidence", 0.0)), 4),
             }
         )
 

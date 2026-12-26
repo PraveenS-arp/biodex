@@ -6,7 +6,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import main, predictor
+from app import classifier, main, predictor
 
 client = TestClient(main.app)
 
@@ -15,6 +15,18 @@ def _make_image_bytes(fmt: str = "PNG", size: tuple[int, int] = (32, 32)) -> byt
     buf = io.BytesIO()
     Image.new("RGB", size, color=(90, 140, 100)).save(buf, format=fmt)
     return buf.getvalue()
+
+
+def _mock_classify(
+    image: Image.Image, top_k: int = 3
+) -> list[dict[str, Any]]:
+    _ = image
+    ranking = [
+        {"species_id": "amata_polymorpha", "confidence": 0.72},
+        {"species_id": "vespa_tropica", "confidence": 0.21},
+        {"species_id": "polistes_wattii", "confidence": 0.07},
+    ]
+    return ranking[:top_k]
 
 
 def test_health_ok() -> None:
@@ -26,7 +38,8 @@ def test_health_ok() -> None:
     assert len(data["modelVersion"]) > 0
 
 
-def test_identify_valid_image_matches_contract() -> None:
+def test_identify_valid_image_matches_contract(monkeypatch: Any) -> None:
+    monkeypatch.setattr(classifier, "classify", _mock_classify)
     img_bytes = _make_image_bytes("JPEG")
     response = client.post(
         "/identify",
@@ -90,6 +103,7 @@ def test_identify_oversized_file_returns_413() -> None:
 
 
 def test_identify_low_confidence_threshold(monkeypatch: Any) -> None:
+    monkeypatch.setattr(classifier, "classify", _mock_classify)
     monkeypatch.setenv("CONFIDENCE_THRESHOLD", "0.85")
     img_bytes = _make_image_bytes("WEBP")
     response = client.post(
@@ -104,7 +118,8 @@ def test_identify_low_confidence_threshold(monkeypatch: Any) -> None:
     assert data["safetyWarning"]["safety"] == "Venomous"
 
 
-def test_runner_up_venomous_warning_triggered() -> None:
+def test_runner_up_venomous_warning_triggered(monkeypatch: Any) -> None:
+    monkeypatch.setattr(classifier, "classify", _mock_classify)
     img_bytes = _make_image_bytes("PNG")
     response = client.post(
         "/identify",
@@ -155,4 +170,3 @@ def test_runner_up_venomous_below_threshold_no_warning(monkeypatch: Any) -> None
     data = response.json()
     assert data["status"] == "identified"
     assert "safetyWarning" not in data
-    
