@@ -215,3 +215,38 @@
 
 **Next Step (Phase 4)**
 - Merge `phase3-ml` into `main`, verify `GEMINI_API_KEY` in `backend/.env`, build `POST /ask` + `localStorage` scan history, and deploy (CPU-only PyTorch, `--workers 1`, lazy load).
+
+### Phase 4 — Metadata Audit & Grounded AI Q&A (2026-12-26)
+
+**What Was Built**
+- **API Setup & `.env`:** Installed official `google-genai` (`3.12.0`) inside `backend/.venv`. Added `GEMINI_API_KEY` (untracked) and `GEMINI_MODEL=gemini-4-hydrogen` in `backend/.env`.
+- **Database Audit (`backend/app/data/species_db.json`):** Audited all 20 Indian insect species across every required field — **0 missing or empty fields**, no edits needed.
+- **Explainer (`backend/app/explainer.py`):** Built a lazy-initialized `genai.Client` handler using `client.interactions.create(..., generation_config={"thinking_level": "low"}, store=False)`, reading `interaction.output_text`. Injected only the single verified `species_db.json` record into `system_instruction`, added `logger.warning` on failure, and returned deterministic `source: "fallback"` replies on missing key, timeout, rate limit, or SDK errors.
+- **Endpoint (`backend/app/main.py`):** Added `AskRequest` validation (`min_length=1`, `max_length=300`, optional `confidence`) and `POST /ask` (`404` unknown `species_id`, `422` blank/oversized question) returning `{ species_id, answer, source, safety_reminder, disclaimer }`. Left `POST /identify`, `classifier.py`, `best_mobilenetv3.pth`, and `class_names.json` untouched.
+- **Frontend (`frontend/src/api.js`, `FieldGuideChat.jsx`, `PokedexCard.jsx`):** Added `askFieldGuide(speciesId, question, confidence)` in `api.js`, built `FieldGuideChat.jsx` with 4 quick-tap chips (*Is it dangerous?*, *How do I recognize it?*, *Where does it live?*, *Any look-alikes?*), custom input (`maxLength={300}`), loading state, `Verified DB + Gemini` vs. `Offline DB Fallback` badge, `safety_reminder`, and `disclaimer`. Mounted `<FieldGuideChat ... key={primary.speciesId} />` inside `PokedexCard.jsx` **only** when `status === "identified"`.
+- **Tests (`backend/tests/test_ask.py`):** Added 6 unit tests covering `404`, blank `422`, over-300-char `422`, mocked Gemini success (`source: "gemini"`), missing-key fallback, and timeout fallback (`source: "fallback"`).
+- <img width="800" height="692" alt="Screenshot 2026-12-26 135538" src="https://github.com/user-attachments/assets/bfd9daaf-dc10-45db-b1cc-494e22d6d747" />
+
+**Key Takeaways & Fixes**
+- **Use `google-genai` Interactions API:** Used `client.interactions.create(...)` with `store=False` (stateless Q&A) and `thinking_level: "low"` (fast, saves free-tier quota) instead of the legacy `google-generativeai` package.
+- **Reset chat cleanly with `key`:** Using `key={primary.speciesId}` on `<FieldGuideChat />` resets chat state when scanning a new insect and cleared the `oxlint` `useEffect` warning.
+- **`low_confidence` safety gate:** Hiding `FieldGuideChat` on `low_confidence` prevents Gemini from sounding certain about an unconfirmed species.
+- **Graceful offline UX:** Returning `200 OK` with `source: "fallback"` instead of `502` keeps the card usable offline or during API limits.
+- **Secret hygiene:** Confirmed `git check-ignore -v backend\.env` matches `.gitignore:2:.env` so `GEMINI_API_KEY` stays out of Git.
+
+**Doubt Session**
+- **Why Swagger `POST /ask` returned `"fallback"` while direct Python returned `"gemini"`:** Adding `logger.warning` in `explainer.py` exposed `APITimeoutError` — `HttpOptions.timeout` expects **milliseconds**, and the initial `10_000` ms (10s) limit was too tight for live `gemini-4-hydrogen` calls. Raised `REQUEST_TIMEOUT_MS` to `25_000` ms (with `gemini-3.5-flash-lite` noted as a faster drop-in option if latency spikes).
+
+**Verification**
+- **`python -m pytest -v` (`backend\`):** **14/14 passed** (`test_identify.py` + `test_ask.py`).
+- **`npm.cmd run lint` (`frontend\`):** **0 warnings, 0 errors**.
+- **`npm.cmd run build` (`frontend\`):** **succeeded**.
+- **Live UI Smoke Test:**
+  - *Plain Tiger Butterfly* (`Danaus chrysippus`, `90%`, `Harmless`) → asked *"How do I recognize it?"* → **`Verified DB + Gemini`** returned grounded 2-sentence answer with disclaimer.
+- <!-- Drag and drop your Plain Tiger Butterfly screenshot here on GitHub -->
+- **Git hygiene:** Confirm `backend/.env` and `best_mobilenetv3.pth` are excluded before committing/pushing `phase4-ai`.
+
+**Next Step (Phase 5A / 5B)**
+- **Phase 5A:** Toggleable Grad-CAM heatmap overlay on `PokedexCard.jsx`.
+- **Phase 5B:** `localStorage` Field Log (scan history / sighting list).
+- Optional Web Speech API (`Speak` / `Stop`) Pokédex voice button, final UI polish, and deployment.
