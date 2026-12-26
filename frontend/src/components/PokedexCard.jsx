@@ -1,3 +1,5 @@
+import FieldGuideChat from "./FieldGuideChat";
+
 const SAFETY_BADGES = {
   Harmless: {
     pill: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
@@ -307,6 +309,15 @@ export default function PokedexCard({
                     </dd>
                   </div>
                 </dl>
+
+                {primary?.speciesId && (
+                  <FieldGuideChat
+                    key={primary.speciesId}
+                    speciesId={primary.speciesId}
+                    commonName={commonName}
+                    confidence={primary.confidence}
+                  />
+                )}
               </>
             )}
 
