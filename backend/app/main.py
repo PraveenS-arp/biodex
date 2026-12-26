@@ -13,8 +13,9 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, Field, field_validator
 
-from app import predictor
+from app import explainer, predictor
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SPECIES_DB_PATH = Path(__file__).resolve().parent / "data" / "species_db.json"
@@ -140,6 +141,38 @@ def health() -> dict[str, str]:
         "status": "ok",
         "modelVersion": _get_model_version(),
     }
+
+
+class AskRequest(BaseModel):
+    species_id: str = Field(..., min_length=1, max_length=100)
+    question: str = Field(..., min_length=1, max_length=300)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @field_validator("species_id", "question")
+    @classmethod
+    def strip_and_reject_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty.")
+        return cleaned
+
+
+@app.post("/ask")
+def ask(body: AskRequest) -> JSONResponse:
+    entry = SPECIES_DB.get(body.species_id)
+    if not entry:
+        return _error_response(
+            status_code=404,
+            error="unknown_species",
+            message=f"Unknown species_id: {body.species_id}",
+        )
+
+    result = explainer.answer_question(
+        entry=entry,
+        question=body.question,
+        confidence=body.confidence,
+    )
+    return JSONResponse(status_code=200, content=result)
 
 
 @app.post("/identify")
