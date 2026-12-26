@@ -126,3 +126,92 @@
 
 ### Next Step (Phase 3)
 - Curate the species dataset from iNaturalist, train MobileNetV3 on Google Colab (T4 GPU), record metrics above, and swap the stub in `backend/app/predictor.py` for the real model checkpoint.
+
+### Phase 3A — ML Workspace & Dataset Pipeline (2026-12-25)
+
+**What Was Built**
+- **Branch & `.gitignore`:** Created `phase3-ml` branch; updated `.gitignore` (`1dbcfe6`) to exclude datasets, checkpoints, and `.pth` weight files from Git.
+- **Google Drive Workspace:** Created `G:\My Drive\biodex\ml\` (`data/raw`, `data/split`, `data/ood`, `checkpoints`) and copied `species_db.json` (19,754 bytes).
+- **Dataset & Prep (`ml/prepare_data.py`, `2de8ca8`):** Curated 20 Indian insect species from iNaturalist (14 Harmless, 4 Caution, 2 Venomous; look-alike pairs `episyrphus_balteatus` ↔ `polistes_wattii` and `amata_polymorpha` ↔ `vespa_tropica`; *Amata passalis* used for `amata_polymorpha`; `macroglossum_belis` = 16 images) + **26 OOD images**. Built a reproducible 70/15/15 split (`--seed 42`) and `ml/checkpoints/class_names.json`.
+- <img width="512" height="728" alt="Screenshot 2026-12-26 113521" src="https://github.com/user-attachments/assets/101785f0-ffd3-4872-ae06-5ae83724df0a" />
+
+
+**Key Takeaways & Fixes**
+- **Leakage prevention:** SHA-256 deduplication dropped 1 duplicate before splitting, ensuring honest validation/test scores.
+- **Imbalance spotted early:** `9.38x` class imbalance warning (`> 2.0x`) flagged so Phase 3B could enable weighted loss.
+- **Alphabetical class order:** `class_names.json` matches PyTorch `ImageFolder` indexing (`0..19`).
+
+**Doubt Session**
+- **Quota reset (`1%` / 5d → `100%`) & second Google ID:** Google rolled out a Dec 24 holiday quota reset (keeping the original weekly timer). Creating a second ID to bypass limits risks ToS flags; switching accounts cleanly only needs backing up `.env`/local settings while repo files stay on disk.
+- **Plugins vs. Gemini API key & Google AI Plus:** Plugins add tools/skills/MCP; adding a Gemini API key switches local chats to your API pool. Google AI Plus sits in the same baseline Antigravity tier and does not include free paid-tier API usage.
+- **Frozen Colab tab with CMD text overlay:** Windows GPU/DWM rendering glitch when Chrome went `Not Responding` (cleared via `Win + Ctrl + Shift + B` or Task Manager). Drive folders had already finished creating safely.
+
+**Verification**
+- **Split report (`prepare_data.py`):** **2,865 unique images** kept (`1 duplicate dropped`), **zero SHA-256 overlap** with `ood/` (26 images), `9.38x` imbalance warning noted.
+- **`class_names.json`:** Verified all **20 alphabetical species IDs** matching `species_db.json`.
+
+**Next Step (Phase 3B)**
+- Write `ml/train.py` and train MobileNetV3-Small on a Google Colab T4 GPU with class-weighted loss.
+
+---
+
+### Phase 3B — MobileNetV3-Small Training & Evaluation (2026-12-26)
+
+**What Was Built**
+- **Training script (`ml/train.py`, `384c79e`):** Fine-tuned pretrained `mobilenet_v3_small` (20-class head) on Google Colab T4 GPU (`epochs=20`, `batch_size=32`, `lr=3e-4`, `seed=42`).
+- **Transforms & Imbalance Handling:** Train-only aug (`RandomResizedCrop(224)`, `RandomHorizontalFlip`, `RandomRotation(15)`, `ColorJitter`), parity-safe eval transform (`Resize(256) → CenterCrop(224) → ToTensor() → Normalize(ImageNet)`), and inverse-frequency class-weighted `CrossEntropyLoss` (`macroglossum_belis` weight `9.12`, `amata_polymorpha` weight `0.96`).
+- **Artifacts saved to Drive:** `best_mobilenetv3.pth` (epoch `11`, includes `preprocess` & `class_names`), `metrics.json`, and `confusion_matrix.png`.
+
+**Key Takeaways & Fixes**
+- **Mild overfitting avoided:** Train hit `99.0%` by epoch 20 while val loss rose (`0.768 → 0.887`); saving best checkpoint by **val Macro-F1** at epoch `11` preserved generalization.
+- **Top error sources:** Mutual honeybee confusion (`apis_dorsata` ↔ `apis_cerana`, 10 swaps) and `vespa_tropica` (Venomous, `13/23`, F1 `0.634`), reinforcing the `>= 0.15` runner-up warning.
+- **Small-sample caveat:** `macroglossum_belis` scored `1.000` (3/3 in test) — treated as noisy due to only 16 total images.
+- **OOD overconfidence:** Only **9/26 (`34.62%`)** OOD images rejected below `0.60` (`17/26` overconfident; e.g., `crow_1.jpg` → `xylocopa_latipes` `99.96%`, `apis_dorsata` absorbed 6).
+
+**Doubt Session**
+- **Running prompts via Antigravity:** Use Antigravity to write `ml/train.py` locally, while running actual GPU training on Google Colab T4.
+- **Colab Cells 1–4 & empty `checkpoints\` folder:** Cell 1 mounts Drive & checks T4 GPU; Cell 2 runs `train.py` (writes outputs only as it improves/finishes); Cell 3 prints `metrics.json`; Cell 4 shows `confusion_matrix.png`. Only old smoke-test files appeared in `G:\My Drive\biodex\ml\checkpoints` before Cell 2 completed.
+- **Line-ending warning:** `LF will be replaced by CRLF` during `git add` on Windows is normal and harmless.
+
+**Verification**
+- **Loaders:** `train=2006`, `val=420`, `test=440`.
+- **Test Metrics:** Best Epoch `11` (`val_macro_f1=0.7607`) | Top-1 **`81.59%`** | Top-3 **`93.41%`** | Macro-F1 **`0.8247`** | Loss `0.7026`.
+- **Look-alike Pairs:**
+  - `episyrphus_balteatus` (19/23, 1 → `polistes_wattii`) | `polistes_wattii` (18/23, 1 → `episyrphus_balteatus`)
+  - `amata_polymorpha` (19/23, 0 → `vespa_tropica`) | `vespa_tropica` (13/23, 2 → `amata_polymorpha`)
+- **Git hygiene:** Committed/pushed only `ml/train.py` and `backend/app/weights/class_names.json` (`384c79e`); `.pth` and `ml/data/` stayed ignored.
+
+**Next Step (Phase 3C)**
+- Wire `best_mobilenetv3.pth` into the FastAPI backend with CPU-only PyTorch and verify train/serve parity.
+
+---
+
+### Phase 3C — Backend Integration & Parity Check (2026-12-26)
+
+**What Was Built**
+- **Artifacts & Env:** Copied `best_mobilenetv3.pth` (gitignored) and `class_names.json` into `backend/app/weights/`. Set `MODEL_PATH=app/weights/best_mobilenetv3.pth` in `backend/.env` (untracked).
+- **CPU PyTorch & Dependencies:** Installed `torch==2.16.0+cpu`, `torchvision==0.29.2+cpu`, and `numpy==2.5.5` inside `backend/.venv`. Updated `backend/requirements.txt` with `--extra-index-url https://download.pytorch.org/whl/cpu`.
+- **Inference (`backend/app/classifier.py`, `predictor.py`):** Built a lazy-loaded CPU singleton (`map_location="cpu"`, `weights_only=True`), verified `class_names.json` ordering, added `ImageOps.exif_transpose(image.convert("RGB"))` + exact eval transform, and replaced the stub inside `predictor.py` while keeping the `POST /identify` contract (`0.60` gate, `>= 0.15` runner-up `Venomous` warning).
+- **Tests (`backend/tests/test_identify.py`):** Updated 3 tests to monkeypatch `classifier.classify` directly so tests stay fast and weight-independent.
+- <img width="827" height="881" alt="Screenshot 2026-12-26 113553" src="https://github.com/user-attachments/assets/eb052bff-3450-4afc-b193-19e98d3963c6" />
+
+**Key Takeaways & Fixes**
+- **Always use CPU-only PyTorch flag:** `--index-url https://download.pytorch.org/whl/cpu` avoided downloading ~2 GB+ of unused CUDA binaries into `backend/.venv`.
+- **Monkeypatch target:** Patching `classifier.classify` avoids import-binding issues with `from app.predictor import predict` inside `main.py`.
+- **Mobile photo orientation:** `ImageOps.exif_transpose()` prevents portrait phone photos from being fed sideways into MobileNetV3.
+- **Deferred:** Grad-CAM (`include_gradcam=true`) deferred to post-Phase 4.
+
+**Doubt Session**
+- **Why `vespa_tropica` showed Low Confidence (`37%`) in live UI test:** Expected safe miss — tiny `10 KB` shadowed side-profile photo where yellow bands were hidden, on one of Phase 3B's hardest classes (`13/23`, F1 `0.634`). Dropping below `0.60` kept BioDex from calling a venomous hornet harmless.
+
+**Verification**
+- **`python -m pytest -v` (`backend\`):** **8/8 passed** (`7.31s`).
+- **Train/Serve Parity:** `classifier.classify()` vs. direct checkpoint forward pass → top-1 prob diff **`0.000024`** (`< 1e-4`).
+- **Live UI Smoke Tests:**
+  - `danaus_chrysippus` (`OIP.jpg`, 25 KB) → **Identified** (*Plain Tiger Butterfly*, `90%`).
+  - Blurry leaf OOD (`OIP (1).webp`, 2 KB) → **Low Confidence** (*Indian Paper Wasp*, `44%`).
+  - Shadowed `vespa_tropica` (`OIP.webp`, 10 KB) → **Low Confidence** (*Indian Honey Bee*, `37%`).
+- **Git hygiene:** Confirm `best_mobilenetv3.pth` and `backend/.env` are excluded before committing/pushing `phase3-ml`.
+
+**Next Step (Phase 4)**
+- Merge `phase3-ml` into `main`, verify `GEMINI_API_KEY` in `backend/.env`, build `POST /ask` + `localStorage` scan history, and deploy (CPU-only PyTorch, `--workers 1`, lazy load).
