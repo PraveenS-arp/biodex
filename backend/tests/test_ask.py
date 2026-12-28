@@ -44,7 +44,7 @@ def test_ask_gemini_success(monkeypatch: Any) -> None:
         def create(self, **kwargs: Any) -> Any:
             assert kwargs["model"] == "gemini-4-hydrogen"
             assert kwargs["store"] is False
-            assert kwargs["generation_config"] == {"thinking_level": "low"}
+            assert kwargs["generation_config"] == {"thinking_level": "minimal"}
             assert "Vespa tropica" in kwargs["system_instruction"]
             return pytypes.SimpleNamespace(
                 output_text="The Greater Banded Hornet is rated Venomous and should be observed from several meters away."
