@@ -250,3 +250,35 @@
 - **Phase 5A:** Toggleable Grad-CAM heatmap overlay on `PokedexCard.jsx`.
 - **Phase 5B:** `localStorage` Field Log (scan history / sighting list).
 - Optional Web Speech API (`Speak` / `Stop`) Pokédex voice button, final UI polish, and deployment.
+
+## Phase 5A — Toggleable Grad-CAM Overlay (2026-12-28)
+
+### What Was Built
+- **Grad-CAM (`backend/app/classifier.py`):** Split preprocessing into `_prepare_cropped_image()` (`EXIF transpose → RGB → Resize(256) → CenterCrop(224)`). Kept `classify()` fast with `torch.no_grad()`, and added `classify_with_gradcam()` hooking `model.features[-1]` inside `_GRADCAM_LOCK` + `try/finally` (pure NumPy + Pillow colormap, `alpha=0.45`, no OpenCV).
+- **Endpoint (`backend/app/predictor.py`, `backend/app/main.py`):** Added `predict_with_gradcam()` and optional `include_gradcam: bool = Form(False)` on `POST /identify` returning `gradCamImage` as a `data:image/png;base64,...` string (or `null` when `false`).
+- **Frontend (`frontend/src/api.js`, `PokedexCard.jsx`, `App.jsx`):** Added an accessible **`Show AI Focus` / `Hide AI Focus`** button that fetches `include_gradcam=true` on demand and caches the overlay locally for instant toggling.
+- **Tests (`backend/tests/test_identify.py`):** Added `test_identify_include_gradcam_returns_data_url`.
+- <img width="790" height="743" alt="Screenshot 2026-12-29 104044" src="https://github.com/user-attachments/assets/0aa39daf-d26e-4448-845c-ff787f839c53" />
+
+
+### Key Takeaways & Fixes
+- **Crop alignment:** Blending the 7×7 heatmap onto the exact `CenterCrop(224)` frame prevents hotspots from drifting off the insect on wide/tall phone photos.
+- **Thread safety & no leaks:** Guarding the shared singleton `_MODEL` with `threading.Lock()` and removing hooks inside `try/finally` keeps concurrent requests safe (0 leaked hooks).
+- **Zero extra dependencies:** Pure NumPy + Pillow avoided heavy OpenCV installs and kept `frontend/package.json` untouched.
+
+### Doubt Session
+- **Why `pytest` failed with `No module named 'torch'` & `thinking_level` mismatch:** Global Python was used instead of `backend/.venv`. Once activated, `test_ask.py` caught `{"thinking_level": "minimal"}` vs. `"low"` — updated the assertion in `test_ask.py` to match `"minimal"` and committed cleanly.
+- **Gemini API free-tier limits:** Checked AI Studio Rate Limit tab (`Default Gemini Project`) — `gemini-4-hydrogen` is `5 RPM / 20 RPD`, while `gemini-3.5-flash-lite` is `15 RPM / 500 RPD` (daily reset at 1:30 PM IST).
+
+### Verification
+- `python -m pytest -v` (`backend\.venv`): **15/15 passed**.
+- **Real Grad-CAM smoke test:** `apis_dorsata` (`0.872`) exact top-1 match on fast vs. Grad-CAM path, `224×224` RGB PNG (`10,662 bytes`), `0` leaked forward/backward hooks.
+- `npm.cmd run lint` & `npm.cmd run build` (`frontend\`): **0 warnings/errors**, clean build.
+- **Live UI Smoke Test:**
+  - Plain Tiger Butterfly (*Danaus chrysippus*, `90%`, Harmless) → hotspot locked accurately onto bodies/wings[cite: 3].
+  - Low Confidence (`OIP.webp`, `37%` Indian Honey Bee closest guess) → Grad-CAM worked on unconfirmed scan, showing why confidence was low (focus pulled toward the bright flower edge).
+
+### Next Step (Voice + Phase 5B)
+- Add zero-dependency Web Speech API (`Speak` / `Stop`) voice readout.
+- Build **Phase 5B: Field Log** (`localStorage` sightings, `X / 20` progress counter, optional Leaflet map).
+- Final UI/UX polish pass, then **Phase 6 Deploy** and **Phase 7 README + Resume**.
