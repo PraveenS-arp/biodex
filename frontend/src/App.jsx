@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { identifySpecies } from "./api";
 import ScannerUpload from "./components/ScannerUpload";
 import PokedexCard from "./components/PokedexCard";
+import FieldLog from "./components/FieldLog";
+import {
+  TOTAL_SPECIES_COUNT,
+  addSighting,
+  clearFieldLog,
+  compressThumbnail,
+  getDiscoveredCount,
+  getFieldLog,
+  removeSighting,
+} from "./utils/fieldLog";
 import {
   mockCaution,
   mockHarmless,
@@ -105,6 +115,9 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [liveMessage, setLiveMessage] = useState("");
+  const [fieldLog, setFieldLog] = useState(() => getFieldLog());
+  const [isLogOpen, setIsLogOpen] = useState(false);
+  const [savedToLog, setSavedToLog] = useState(false);
 
   const scanTimerRef = useRef(null);
   const requestIdRef = useRef(0);
@@ -169,12 +182,33 @@ export default function App() {
 
     setStatus("loading");
     setErrorMessage("");
+    setSavedToLog(false);
     setLiveMessage("Scanning…");
 
     try {
       const data = await identifySpecies(file);
       if (reqId !== requestIdRef.current) return;
       applyResult(data);
+
+      // Only persist real live scans (never mock presets)
+      const primary = data.topPredictions?.[0];
+      const details = data.details || {};
+      const thumbnail = await compressThumbnail(file, 120, 0.6);
+      if (reqId !== requestIdRef.current) return;
+      const updated = addSighting({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        speciesId: primary?.speciesId || "",
+        commonName:
+          details.commonName || primary?.commonName || "Unknown Species",
+        scientificName: details.scientificName || "",
+        safetyRating: details.safety || "Caution",
+        confidence: Number(primary?.confidence) || 0,
+        status: data.status || "identified",
+        timestamp: Date.now(),
+        thumbnail,
+      });
+      setFieldLog(updated);
+      setSavedToLog(true);
     } catch (err) {
       if (reqId !== requestIdRef.current) return;
       const message =
@@ -234,8 +268,19 @@ export default function App() {
     setResult(null);
     setErrorMessage("");
     setStatus("idle");
+    setSavedToLog(false);
     setLiveMessage("");
   };
+
+  const handleRemoveSighting = (id) => {
+    setFieldLog(removeSighting(id));
+  };
+
+  const handleClearFieldLog = () => {
+    setFieldLog(clearFieldLog());
+  };
+
+  const discoveredCount = getDiscoveredCount(fieldLog);
 
   const handleRequestGradCam = async () => {
     if (!sourceFile || useMockMode) return null;
@@ -297,9 +342,18 @@ export default function App() {
                 BIODEX
               </span>
 
-              <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#14171A] md:hidden">
-                {statusPillText}
-              </span>
+              <div className="flex items-center gap-2 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setIsLogOpen(true)}
+                  className="min-h-11 touch-manipulation rounded-full bg-white/15 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E5260]"
+                >
+                  Log ({discoveredCount}/{TOTAL_SPECIES_COUNT})
+                </button>
+                <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#14171A]">
+                  {statusPillText}
+                </span>
+              </div>
             </div>
 
             {/* Single-line horizontal mode & dev preset pill bar */}
@@ -346,9 +400,18 @@ export default function App() {
               })}
             </div>
 
-            <span className="hidden items-center rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#14171A] md:inline-flex">
-              {statusPillText}
-            </span>
+            <div className="hidden items-center gap-2 md:flex">
+              <button
+                type="button"
+                onClick={() => setIsLogOpen(true)}
+                className="min-h-11 touch-manipulation rounded-full bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E5260]"
+              >
+                Field Log ({discoveredCount}/{TOTAL_SPECIES_COUNT})
+              </button>
+              <span className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#14171A]">
+                {statusPillText}
+              </span>
+            </div>
           </nav>
 
           {/* Hero Foreground Grid */}
@@ -502,8 +565,17 @@ export default function App() {
             onRequestGradCam={
               !useMockMode && sourceFile ? handleRequestGradCam : undefined
             }
+            savedToLog={!useMockMode && savedToLog}
           />
         )}
+
+        <FieldLog
+          isOpen={isLogOpen}
+          entries={fieldLog}
+          onClose={() => setIsLogOpen(false)}
+          onRemove={handleRemoveSighting}
+          onClear={handleClearFieldLog}
+        />
 
         {status === "error" && (
           <section

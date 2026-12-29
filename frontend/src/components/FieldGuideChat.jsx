@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { askFieldGuide } from "../api";
+import { useSpeech } from "../hooks/useSpeech";
 
 const QUICK_PROMPTS = [
   "Is it dangerous?",
@@ -8,16 +9,40 @@ const QUICK_PROMPTS = [
   "Any look-alikes?",
 ];
 
+function renderInlineMarkdown(text) {
+  if (typeof text !== "string" || !text) return text;
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[#14171A]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return part;
+  });
+}
+
 export default function FieldGuideChat({ speciesId, commonName, confidence }) {
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [response, setResponse] = useState(null);
+  const { isSupported, isSpeaking, speak, stop } = useSpeech();
 
   const submitQuestion = async (rawText) => {
     const trimmed = rawText.trim();
     if (!trimmed || loading || !speciesId) return;
 
+    stop();
     setQuestion(trimmed);
     setLoading(true);
     setError("");
@@ -39,6 +64,17 @@ export default function FieldGuideChat({ speciesId, commonName, confidence }) {
   };
 
   const isGemini = response?.source === "gemini";
+
+  const handleToggleSpeech = () => {
+    if (isSpeaking) {
+      stop();
+      return;
+    }
+    if (!response?.answer) return;
+    const parts = [response.answer];
+    if (response.safety_reminder) parts.push(response.safety_reminder);
+    speak(parts.join(" "));
+  };
 
   return (
     <section
@@ -112,7 +148,26 @@ export default function FieldGuideChat({ speciesId, commonName, confidence }) {
           aria-live="polite"
           className="space-y-2 rounded-xl border border-slate-200/80 bg-[#F4F5F6] p-3.5 text-sm text-[#14171A]"
         >
-          <p className="leading-relaxed">{response.answer}</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="leading-relaxed">
+              {renderInlineMarkdown(response.answer)}
+            </p>
+            {isSupported && (
+              <button
+                type="button"
+                onClick={handleToggleSpeech}
+                aria-pressed={isSpeaking}
+                aria-label={isSpeaking ? "Stop reading answer" : "Listen to answer"}
+                className={`min-h-9 shrink-0 touch-manipulation rounded-full border px-3 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F5F6] ${
+                  isSpeaking
+                    ? "border-[#14171A] bg-[#14171A] text-white"
+                    : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
+                }`}
+              >
+                {isSpeaking ? "Stop" : "Listen"}
+              </button>
+            )}
+          </div>
           {response.safety_reminder && (
             <p className="text-xs font-medium text-amber-800">
               {response.safety_reminder}

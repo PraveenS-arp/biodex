@@ -1,5 +1,6 @@
 import { useState } from "react";
 import FieldGuideChat from "./FieldGuideChat";
+import { useSpeech } from "../hooks/useSpeech";
 
 const SAFETY_BADGES = {
   Harmless: {
@@ -55,12 +56,14 @@ export default function PokedexCard({
   imageUrl,
   onReset,
   onRequestGradCam,
+  savedToLog = false,
   disabled = false,
 }) {
   const [showGradCam, setShowGradCam] = useState(false);
   const [cachedGradCam, setCachedGradCam] = useState(null);
   const [gradCamLoading, setGradCamLoading] = useState(false);
   const [gradCamError, setGradCamError] = useState("");
+  const { isSupported: speechSupported, isSpeaking, speak, stop } = useSpeech();
 
   if (!result) return null;
 
@@ -130,6 +133,17 @@ export default function PokedexCard({
       : result.safetyWarning?.message || null;
 
   const imageAlt = isLowConfidence ? "Uploaded photo" : commonName;
+
+  const handleToggleEntrySpeech = () => {
+    if (isSpeaking) {
+      stop();
+      return;
+    }
+    const text = isLowConfidence
+      ? `Low confidence result. Not sure. Try a closer, well-lit photo. ${summaryText} Tip: ${tipText}`
+      : `${commonName}. Safety rating: ${safety.label}. ${summaryText} Habitat: ${habitatText}`;
+    speak(text);
+  };
 
   return (
     <article className="mx-auto w-full max-w-7xl">
@@ -237,13 +251,36 @@ export default function PokedexCard({
             {isLowConfidence ? (
               <>
                 <header className="space-y-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-amber-600"
-                    />
-                    Low Confidence
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-amber-600"
+                      />
+                      Low Confidence
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {savedToLog && (
+                        <span className="text-[11px] font-medium text-emerald-700">
+                          Saved ✓
+                        </span>
+                      )}
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={handleToggleEntrySpeech}
+                          aria-pressed={isSpeaking}
+                          className={`min-h-11 touch-manipulation rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                            isSpeaking
+                              ? "border-[#14171A] bg-[#14171A] text-white"
+                              : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
+                          }`}
+                        >
+                          {isSpeaking ? "Stop" : "Speak"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
                     Not sure — try a closer, well-lit photo
                   </h2>
@@ -302,6 +339,28 @@ export default function PokedexCard({
                       />
                       {safety.label}
                     </span>
+
+                    <div className="flex items-center gap-2">
+                      {savedToLog && (
+                        <span className="text-[11px] font-medium text-emerald-700">
+                          Saved ✓
+                        </span>
+                      )}
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={handleToggleEntrySpeech}
+                          aria-pressed={isSpeaking}
+                          className={`min-h-11 touch-manipulation rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                            isSpeaking
+                              ? "border-[#14171A] bg-[#14171A] text-white"
+                              : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
+                          }`}
+                        >
+                          {isSpeaking ? "Stop" : "Speak"}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
