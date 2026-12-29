@@ -302,3 +302,35 @@
 
 ### Next Step
 - **UI/UX Polish Pass** (mobile `390×844` + desktop, Grad-CAM crop framing), then **Phase 6 Deploy** and **Phase 7 README + Resume**.
+
+## Phase 5C — Misty Rainforest Glass UI Polish & Layout Cleanup (2026-12-29)
+
+### What Was Built
+- **Background & Glass System (`frontend/src/index.css`, `frontend/src/App.jsx`, `frontend/public/bg-rainforest.png`):** Added a real misty slate-blue rainforest photo (`fixed inset-0 h-full w-full scale-105 object-cover object-center`) under a cool dark-blue scrim (`from-[#07111d]/55 via-[#0a1929]/45 to-[#06101b]/75`). Applied translucent frosted glass (`bg-[#0c1a28]/40 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10`) to outer panels only, keeping inner boxes and chips plain (`bg-white/[0.06] border-white/10`) with no nested `backdrop-blur`.
+- **Minimal Nav & Single Scan Hero (`frontend/src/App.jsx`, `frontend/src/components/ScannerUpload.jsx`):** Simplified the navbar to **`BIODEX`** (left) and **`Log (X/20)`** (right). Removed the redundant `READY` / `IDENTIFIED` / `LOW CONF.` / `ERROR` pill, the 3 decorative specimen preview cards (`Plain Tiger`, `Honey Bee`, `Banded Hornet`), the duplicate `Scan Specimen` button, and the `STEP 01–03` boxes. Replaced the home screen with one vertically centered glass scan card (`max-w-xl mx-auto`), and hid the dev-mode preset bar behind `?dev=1` in the URL.
+- **Balanced Result Plate (`frontend/src/components/PokedexCard.jsx`):** Hid the duplicate upload dock (`filename | Retake`) while viewing a result (`status === "identified" || status === "low_confidence"`). Rebalanced the two-column grid (`lg:grid-cols-12 lg:items-start`) by moving **`Other Close Matches`** and **`Regions` / `Habitat`** underneath the left photo card, filtering out `< 1%` runner-ups, and keeping the subtle **`224×224 model crop`** pill centered at the bottom when AI Focus is active.
+- **Chat & Field Log Polish (`frontend/src/components/FieldGuideChat.jsx`, `frontend/src/components/FieldLog.jsx`):** Shortened quick-tap chips to **`Danger?`**, **`ID traits`**, **`Habitat`**, and **`Look-alikes`** (mapping to full natural questions) to prevent orphan wrapping. Updated `FieldLog` to denser frosted glass (`bg-[#0a1624]/80 backdrop-blur-2xl`) with aligned `items-center gap-3` rows, dark translucent `LoadingSkeleton` (`bg-white/10`), and dark-surface focus rings (`focus-visible:ring-offset-[#0f1d2c]`).
+- **Safety contrast:** Kept high-contrast crimson (`bg-rose-500/20`) on `Venomous` badges and runner-up danger warnings so alerts stand out unmistakably against the dark glass theme.
+
+### Key Takeaways & Fixes
+- **Why CSS gradients didn't look glassy:** `backdrop-blur-xl` needs real visual detail behind it to refract light; dropping in `bg-rainforest.png` immediately gave the cards an authentic frosted-glass look.
+- **No nested `backdrop-blur`:** Restricting blur to outer containers keeps inner elements sharper and avoids mobile scroll jank.
+- **Zero extra dependencies:** Built purely with Tailwind CSS v4—`backend/`, `frontend/package.json`, `useSpeech.js`, `fieldLog.js`, and `api.js` were left untouched.
+<img width="1165" height="905" alt="Screenshot 2026-12-29 123455" src="https://github.com/user-attachments/assets/5e00315d-634f-41ab-b594-6d579ebf040b" />
+
+
+### Doubt Session
+- **Why the redesign initially felt identical to the old layout:** Phase 1/2 dev controls (`Live API | Harmless | Caution | Venomous | Low Conf. | Error`) and duplicate scan buttons were still visible to normal users. Gating dev presets behind `?dev=1` and hiding the upload bar on results fixed the clutter.
+- **Large background asset (`5.41 MB`):** `frontend/public/bg-rainforest.png` works on GitHub and localhost, but should be compressed to WebP/JPG (~150–300 KB) before Phase 6 deployment for fast mobile 4G loading.
+- **Branch & asset note (`phase-ui-polish`):** `scale-105` on `bg-rainforest.png` covers most of the corner watermark—crop/check it when compressing the `5.41 MB` PNG to WebP/JPG for Phase 6.
+
+### Verification
+- `npm.cmd run lint` (`oxlint`, `frontend\`): **0 warnings, 0 errors** (11 files, 104 rules).
+- `npm.cmd run build` (`vite build`, `frontend\`): **succeeded** in `576ms` (CSS `46.10 kB → 41.21 kB`, JS `272.93 kB → 266.38 kB`).
+- `git diff frontend/package.json`: **empty**.
+- Confirmed mock preset bar remains accessible via `http://localhost:5173/?dev=1` without cluttering the default UI.
+
+### Next Step (Phase 6 — Deploy)
+- Visual smoke test on desktop and `390×844` mobile, then merge `phase-ui-polish` into `main` and push to GitHub.
+- Compress `bg-rainforest.png` to WebP/JPG for fast 4G loading.
+- Deploy FastAPI backend (Hugging Face Spaces / Render) and React frontend (Vercel / Netlify), run a live phone camera test, then finish **Phase 7 (README + Resume)**.
