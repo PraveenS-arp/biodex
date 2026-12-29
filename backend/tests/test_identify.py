@@ -170,3 +170,25 @@ def test_runner_up_venomous_below_threshold_no_warning(monkeypatch: Any) -> None
     data = response.json()
     assert data["status"] == "identified"
     assert "safetyWarning" not in data
+
+
+def test_identify_include_gradcam_returns_data_url(monkeypatch: Any) -> None:
+    fake_overlay = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+
+    def fake_classify_with_gradcam(
+        image: Image.Image, top_k: int = 3
+    ) -> tuple[list[dict[str, Any]], str]:
+        return _mock_classify(image, top_k=top_k), fake_overlay
+
+    monkeypatch.setattr(classifier, "classify_with_gradcam", fake_classify_with_gradcam)
+    img_bytes = _make_image_bytes("JPEG")
+    response = client.post(
+        "/identify",
+        files={"file": ("sample.jpg", img_bytes, "image/jpeg")},
+        data={"include_gradcam": "true"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "identified"
+    assert data["gradCamImage"] == fake_overlay
+    assert data["gradCamImage"].startswith("data:image/png;base64,")

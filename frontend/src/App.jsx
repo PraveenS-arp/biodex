@@ -97,6 +97,7 @@ function LoadingSkeleton() {
 
 export default function App() {
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [sourceFile, setSourceFile] = useState(null);
   const [preset, setPreset] = useState("harmless");
   const [useMockMode, setUseMockMode] = useState(false);
   // State machine: "idle" | "loading" | "identified" | "low_confidence" | "error"
@@ -192,6 +193,7 @@ export default function App() {
       requestIdRef.current += 1;
       if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
       lastFileRef.current = null;
+      setSourceFile(null);
       setPreviewUrl(null);
       setResult(null);
       setErrorMessage("");
@@ -200,6 +202,7 @@ export default function App() {
       return;
     }
     lastFileRef.current = file;
+    setSourceFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     if (useMockMode) {
       runMockScan(preset);
@@ -226,11 +229,18 @@ export default function App() {
     requestIdRef.current += 1;
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     lastFileRef.current = null;
+    setSourceFile(null);
     setPreviewUrl(null);
     setResult(null);
     setErrorMessage("");
     setStatus("idle");
     setLiveMessage("");
+  };
+
+  const handleRequestGradCam = async () => {
+    if (!sourceFile || useMockMode) return null;
+    const data = await identifySpecies(sourceFile, { includeGradCam: true });
+    return data?.gradCamImage || null;
   };
 
   const handleScrollToScanner = () => {
@@ -485,9 +495,13 @@ export default function App() {
 
         {(status === "identified" || status === "low_confidence") && result && (
           <PokedexCard
+            key={previewUrl || `${preset}-${result.topPredictions?.[0]?.speciesId || "none"}`}
             result={result}
             imageUrl={previewUrl}
             onReset={handleReset}
+            onRequestGradCam={
+              !useMockMode && sourceFile ? handleRequestGradCam : undefined
+            }
           />
         )}
 

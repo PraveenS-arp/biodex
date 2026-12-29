@@ -24,9 +24,12 @@ async function parseErrorMessage(response, fallbackLabel = "Request failed") {
   return `${fallbackLabel} (HTTP ${response.status}). Please try again.`;
 }
 
-export async function identifySpecies(file) {
+export async function identifySpecies(file, { includeGradCam = false } = {}) {
   const formData = new FormData();
   formData.append("file", file);
+  if (includeGradCam) {
+    formData.append("include_gradcam", "true");
+  }
 
   let response;
   try {

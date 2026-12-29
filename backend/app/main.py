@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
@@ -176,7 +176,10 @@ def ask(body: AskRequest) -> JSONResponse:
 
 
 @app.post("/identify")
-async def identify(file: UploadFile = File(...)) -> JSONResponse:
+async def identify(
+    file: UploadFile = File(...),
+    include_gradcam: bool = Form(False),
+) -> JSONResponse:
     content_type = (file.content_type or "").split(";")[0].strip().lower()
     if content_type not in ALLOWED_MIME_TYPES:
         return _error_response(
@@ -212,7 +215,14 @@ async def identify(file: UploadFile = File(...)) -> JSONResponse:
             message="Uploaded file is corrupted or not a valid image.",
         )
 
-    top_predictions = predictor.predict(image, SPECIES_DB)
+    gradcam_image: str | None = None
+    if include_gradcam:
+        top_predictions, gradcam_image = predictor.predict_with_gradcam(
+            image, SPECIES_DB
+        )
+    else:
+        top_predictions = predictor.predict(image, SPECIES_DB)
+
     if not top_predictions:
         return _error_response(
             status_code=500,
@@ -240,7 +250,7 @@ async def identify(file: UploadFile = File(...)) -> JSONResponse:
         "status": status,
         "topPredictions": top_predictions,
         "details": _build_details(top_entry, status),
-        "gradCamImage": None,
+        "gradCamImage": gradcam_image,
     }
 
     safety_warning = _build_safety_warning(top_predictions, top_entry, status)

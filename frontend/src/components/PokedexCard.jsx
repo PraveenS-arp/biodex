@@ -1,3 +1,4 @@
+import { useState } from "react";
 import FieldGuideChat from "./FieldGuideChat";
 
 const SAFETY_BADGES = {
@@ -53,11 +54,49 @@ export default function PokedexCard({
   result,
   imageUrl,
   onReset,
+  onRequestGradCam,
   disabled = false,
 }) {
+  const [showGradCam, setShowGradCam] = useState(false);
+  const [cachedGradCam, setCachedGradCam] = useState(null);
+  const [gradCamLoading, setGradCamLoading] = useState(false);
+  const [gradCamError, setGradCamError] = useState("");
+
   if (!result) return null;
 
   const isLowConfidence = result.status === "low_confidence";
+  const gradCamSrc = cachedGradCam || result.gradCamImage || null;
+  const canToggleGradCam = Boolean(gradCamSrc || onRequestGradCam);
+
+  const handleToggleGradCam = async () => {
+    if (showGradCam) {
+      setShowGradCam(false);
+      return;
+    }
+
+    if (gradCamSrc) {
+      setGradCamError("");
+      setShowGradCam(true);
+      return;
+    }
+
+    if (!onRequestGradCam || gradCamLoading) return;
+    setGradCamLoading(true);
+    setGradCamError("");
+    try {
+      const overlayUrl = await onRequestGradCam();
+      if (overlayUrl) {
+        setCachedGradCam(overlayUrl);
+        setShowGradCam(true);
+      } else {
+        setGradCamError("AI focus map is unavailable for this photo.");
+      }
+    } catch (err) {
+      setGradCamError(err?.message || "Could not load AI focus map.");
+    } finally {
+      setGradCamLoading(false);
+    }
+  };
 
   const predictions = Array.isArray(result.topPredictions)
     ? result.topPredictions
@@ -97,13 +136,24 @@ export default function PokedexCard({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Left: Clean Specimen Photo */}
         <div className="space-y-2.5 lg:col-span-7">
-          <div className="overflow-hidden rounded-2xl border border-slate-900/10 bg-white">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-900/10 bg-white">
             {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={imageAlt}
-                className="aspect-[4/3] w-full object-cover"
-              />
+              <>
+                <img
+                  src={imageUrl}
+                  alt={imageAlt}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                {gradCamSrc && (
+                  <img
+                    src={gradCamSrc}
+                    alt={`AI focus heatmap on ${imageAlt}`}
+                    className={`absolute inset-0 h-full w-full bg-slate-900/90 object-contain transition-opacity duration-300 motion-reduce:transition-none ${
+                      showGradCam ? "opacity-100" : "pointer-events-none opacity-0"
+                    }`}
+                  />
+                )}
+              </>
             ) : (
               <div
                 className="flex aspect-[4/3] w-full items-center justify-center bg-slate-100 px-6 text-center"
@@ -119,8 +169,38 @@ export default function PokedexCard({
 
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
             <span>Rarity: {rarity}</span>
-            <span>{isLowConfidence ? "Unconfirmed" : "Model Match"}</span>
+            <div className="flex items-center gap-3">
+              {canToggleGradCam && imageUrl && (
+                <button
+                  type="button"
+                  onClick={handleToggleGradCam}
+                  aria-pressed={showGradCam}
+                  disabled={gradCamLoading || disabled}
+                  className={`min-h-11 touch-manipulation rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F5F6] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    showGradCam
+                      ? "border-[#14171A] bg-[#14171A] text-white"
+                      : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
+                  }`}
+                >
+                  {gradCamLoading
+                    ? "Loading…"
+                    : showGradCam
+                      ? "Hide AI Focus"
+                      : "Show AI Focus"}
+                </button>
+              )}
+              <span>{isLowConfidence ? "Unconfirmed" : "Model Match"}</span>
+            </div>
           </div>
+
+          {gradCamError && (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700"
+            >
+              {gradCamError}
+            </p>
+          )}
         </div>
 
         {/* Right: Editorial Info Card */}
