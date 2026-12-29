@@ -8,9 +8,9 @@ import {
 const FILTER_OPTIONS = ["All", "Harmless", "Caution", "Venomous"];
 
 const BADGE_CLASSES = {
-  Harmless: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
-  Caution: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
-  Venomous: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20",
+  Harmless: "bg-emerald-400/15 text-emerald-300 border border-emerald-400/30",
+  Caution: "bg-amber-400/15 text-amber-300 border border-amber-400/30",
+  Venomous: "bg-rose-500/15 text-rose-300 border border-rose-500/30",
 };
 
 export default function FieldLog({
@@ -35,7 +35,10 @@ export default function FieldLog({
   if (!isOpen) return null;
 
   const discovered = getDiscoveredCount(entries);
-  const pct = Math.max(0, Math.min(100, (discovered / TOTAL_SPECIES_COUNT) * 100));
+  const pct = Math.max(
+    0,
+    Math.min(100, (discovered / TOTAL_SPECIES_COUNT) * 100)
+  );
 
   const filteredEntries =
     filter === "All"
@@ -60,18 +63,18 @@ export default function FieldLog({
         type="button"
         aria-label="Close Field Log"
         onClick={onClose}
-        className="absolute inset-0 bg-[#101820]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
 
-      {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#F4F5F6] shadow-2xl">
+      {/* Denser Frosted Drawer Panel */}
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/15 bg-[#0a1624]/80 text-white shadow-[0_12px_48px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
         {/* Header */}
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+        <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
               Saved Sightings
             </p>
-            <h2 className="text-lg font-semibold tracking-tight text-[#14171A]">
+            <h2 className="text-lg font-semibold tracking-tight text-white">
               Field Log
             </h2>
           </div>
@@ -79,7 +82,7 @@ export default function FieldLog({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 min-w-11 touch-manipulation rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-[#14171A] transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            className="min-h-11 min-w-11 touch-manipulation rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28]"
             aria-label="Close Field Log drawer"
           >
             Close
@@ -87,18 +90,18 @@ export default function FieldLog({
         </header>
 
         {/* Progress & Filters */}
-        <div className="space-y-4 border-b border-slate-200 bg-white px-5 py-4">
+        <div className="space-y-4 border-b border-white/10 px-5 py-4">
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#14171A]">
+              <span className="font-semibold text-white">
                 {discovered} / {TOTAL_SPECIES_COUNT} Indian Species Discovered
               </span>
-              <span className="tabular-nums text-slate-500">
+              <span className="tabular-nums text-emerald-300">
                 {Math.round(pct)}%
               </span>
             </div>
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+              className="h-2 w-full overflow-hidden rounded-full bg-white/10"
               role="meter"
               aria-label="Species discovered progress"
               aria-valuenow={discovered}
@@ -107,7 +110,7 @@ export default function FieldLog({
               aria-valuetext={`${discovered} of ${TOTAL_SPECIES_COUNT} species discovered`}
             >
               <div
-                className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 ease-out motion-reduce:transition-none"
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-transform duration-500 ease-out motion-reduce:transition-none"
                 style={{ transform: `scaleX(${pct / 100})` }}
               />
             </div>
@@ -126,10 +129,10 @@ export default function FieldLog({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(option)}
-                  className={`min-h-10 touch-manipulation rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                  className={`min-h-10 touch-manipulation rounded-full border px-3.5 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28] ${
                     active
-                      ? "border-[#14171A] bg-[#14171A] text-white"
-                      : "border-slate-200 bg-[#F4F5F6] text-slate-700 hover:border-slate-400"
+                      ? "border-white/30 bg-white/20 text-white"
+                      : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/25 hover:text-white"
                   }`}
                 >
                   {option}
@@ -142,13 +145,13 @@ export default function FieldLog({
         {/* Sightings List */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {filteredEntries.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center">
-              <p className="text-sm font-medium text-[#14171A]">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
+              <p className="text-sm font-medium text-white">
                 {entries.length === 0
                   ? "No sightings logged yet"
                   : `No ${filter} sightings`}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
                 {entries.length === 0
                   ? "Upload a live insect photo to save your first sighting. Mock previews are not logged."
                   : "Try selecting another safety filter above."}
@@ -166,9 +169,9 @@ export default function FieldLog({
                 return (
                   <li
                     key={item.id}
-                    className="flex items-center gap-3 rounded-2xl border border-slate-900/5 bg-white p-3 shadow-sm"
+                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3"
                   >
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-900/10 bg-slate-100">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/30">
                       {item.thumbnail ? (
                         <img
                           src={item.thumbnail}
@@ -184,7 +187,7 @@ export default function FieldLog({
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="truncate text-sm font-semibold text-[#14171A]">
+                        <p className="truncate text-sm font-semibold text-white">
                           {item.commonName || "Unknown Species"}
                         </p>
                         <span
@@ -195,15 +198,15 @@ export default function FieldLog({
                       </div>
 
                       {item.scientificName && (
-                        <p className="truncate text-xs italic text-slate-500">
+                        <p className="truncate text-xs italic text-slate-400">
                           <span translate="no">{item.scientificName}</span>
                         </p>
                       )}
 
-                      <p className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums text-slate-500">
+                      <p className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums text-slate-400">
                         <span>{confidencePct}% match</span>
                         {item.status === "low_confidence" && (
-                          <span className="font-medium text-amber-700">
+                          <span className="font-medium text-amber-300">
                             Low conf.
                           </span>
                         )}
@@ -215,7 +218,7 @@ export default function FieldLog({
                       type="button"
                       onClick={() => onRemove(item.id)}
                       aria-label={`Delete ${item.commonName || "sighting"}`}
-                      className="min-h-11 min-w-11 shrink-0 touch-manipulation rounded-full border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                      className="min-h-11 min-w-11 shrink-0 touch-manipulation rounded-full border border-white/15 bg-white/[0.06] px-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-rose-400/40 hover:bg-rose-500/20 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28]"
                     >
                       Del
                     </button>
@@ -228,12 +231,12 @@ export default function FieldLog({
 
         {/* Footer Actions */}
         {entries.length > 0 && (
-          <footer className="border-t border-slate-200 bg-white px-5 py-3.5">
+          <footer className="border-t border-white/10 px-5 py-3.5">
             {!confirmClear ? (
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="min-h-11 w-full touch-manipulation rounded-full border border-red-200 bg-white px-4 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                className="min-h-11 w-full touch-manipulation rounded-full border border-rose-500/35 bg-rose-500/10 px-4 text-sm font-medium text-rose-200 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28]"
               >
                 Clear All Sightings
               </button>
@@ -242,14 +245,14 @@ export default function FieldLog({
                 <button
                   type="button"
                   onClick={handleConfirmClear}
-                  className="min-h-11 flex-1 touch-manipulation rounded-full bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  className="min-h-11 flex-1 touch-manipulation rounded-full bg-rose-600 px-4 text-sm font-medium text-white transition-colors hover:bg-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28]"
                 >
                   Confirm Clear
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="min-h-11 flex-1 touch-manipulation rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-[#14171A] transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  className="min-h-11 flex-1 touch-manipulation rounded-full border border-white/15 bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1a28]"
                 >
                   Cancel
                 </button>

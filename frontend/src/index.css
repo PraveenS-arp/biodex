@@ -3,9 +3,23 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F4F5F6;
-    color: #14171A;
+    background-color: #06101b;
+    color: #f8fafc;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    min-height: 100vh;
+    background-color: #06101b;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

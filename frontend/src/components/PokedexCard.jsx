@@ -4,21 +4,24 @@ import { useSpeech } from "../hooks/useSpeech";
 
 const SAFETY_BADGES = {
   Harmless: {
-    pill: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
-    dot: "bg-emerald-600",
-    bar: "bg-emerald-600",
+    pill: "bg-emerald-400/15 text-emerald-300 border border-emerald-400/30",
+    dot: "bg-emerald-400",
+    bar: "bg-gradient-to-r from-emerald-400 to-teal-300",
+    text: "text-emerald-300",
     label: "Harmless",
   },
   Caution: {
-    pill: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
-    dot: "bg-amber-600",
-    bar: "bg-amber-600",
+    pill: "bg-amber-400/15 text-amber-300 border border-amber-400/30",
+    dot: "bg-amber-400",
+    bar: "bg-gradient-to-r from-amber-400 to-yellow-300",
+    text: "text-amber-300",
     label: "Caution",
   },
   Venomous: {
-    pill: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20",
-    dot: "bg-red-600",
-    bar: "bg-red-600",
+    pill: "bg-rose-500/15 text-rose-300 border border-rose-500/30",
+    dot: "bg-rose-400",
+    bar: "bg-gradient-to-r from-rose-500 to-orange-400",
+    text: "text-rose-300",
     label: "Venomous",
   },
 };
@@ -32,10 +35,10 @@ function toClampedPct(confidence) {
   return Math.max(0, Math.min(100, Math.round(num * 100)));
 }
 
-function ConfidenceBar({ label, pct, colorClass = "bg-[#14171A]" }) {
+function ConfidenceBar({ label, pct, colorClass = "bg-emerald-400" }) {
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+      className="h-2 w-full overflow-hidden rounded-full bg-white/10"
       role="meter"
       aria-label={`${label} confidence`}
       aria-valuenow={pct}
@@ -105,7 +108,9 @@ export default function PokedexCard({
     ? result.topPredictions
     : [];
   const primary = predictions[0] ?? null;
-  const secondaryGuesses = predictions.slice(1, 3);
+  const secondaryGuesses = predictions
+    .slice(1, 3)
+    .filter((guess) => toClampedPct(guess?.confidence) >= 1);
   const primaryPct = toClampedPct(primary?.confidence);
 
   const details = result.details ?? {};
@@ -114,6 +119,7 @@ export default function PokedexCard({
     : "Caution";
   const safety = SAFETY_BADGES[safetyKey];
   const isVenomous = !isLowConfidence && safetyKey === "Venomous";
+  const safetyWarning = result.safetyWarning ?? null;
 
   const commonName =
     details.commonName || primary?.commonName || "Unknown Species";
@@ -127,10 +133,6 @@ export default function PokedexCard({
   const tipText =
     details.tip || details.habitat || DEFAULT_LOW_CONFIDENCE_TIP;
   const summaryText = details.fallbackSummary || "No summary available.";
-  const safetyWarningMessage =
-    typeof result.safetyWarning === "string"
-      ? result.safetyWarning
-      : result.safetyWarning?.message || null;
 
   const imageAlt = isLowConfidence ? "Uploaded photo" : commonName;
 
@@ -147,10 +149,10 @@ export default function PokedexCard({
 
   return (
     <article className="mx-auto w-full max-w-7xl">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-        {/* Left: Clean Specimen Photo */}
-        <div className="space-y-2.5 lg:col-span-7">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-900/10 bg-white">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Left: Frosted Specimen Photo + Balanced Metadata */}
+        <div className="rounded-2xl border border-white/15 bg-[#0c1a28]/40 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl sm:p-5 lg:col-span-7">
+          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30">
             {imageUrl ? (
               <>
                 <img
@@ -162,47 +164,58 @@ export default function PokedexCard({
                   <img
                     src={gradCamSrc}
                     alt={`AI focus heatmap on ${imageAlt}`}
-                    className={`absolute inset-0 h-full w-full bg-slate-900/90 object-contain transition-opacity duration-300 motion-reduce:transition-none ${
-                      showGradCam ? "opacity-100" : "pointer-events-none opacity-0"
+                    className={`absolute inset-0 h-full w-full bg-[#06101b]/95 object-contain transition-opacity duration-300 motion-reduce:transition-none ${
+                      showGradCam
+                        ? "opacity-100"
+                        : "pointer-events-none opacity-0"
                     }`}
                   />
+                )}
+                {showGradCam && gradCamSrc && (
+                  <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[11px] font-medium text-white">
+                    224×224 model crop
+                  </span>
                 )}
               </>
             ) : (
               <div
-                className="flex aspect-[4/3] w-full items-center justify-center bg-slate-100 px-6 text-center"
+                className="flex aspect-[4/3] w-full items-center justify-center bg-white/[0.04] px-6 text-center"
                 role="img"
                 aria-label={imageAlt}
               >
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
                   No photo attached
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
-            <span>Rarity: {rarity}</span>
-            <div className="flex items-center gap-3">
-              {canToggleGradCam && imageUrl && (
-                <button
-                  type="button"
-                  onClick={handleToggleGradCam}
-                  aria-pressed={showGradCam}
-                  disabled={gradCamLoading || disabled}
-                  className={`min-h-11 touch-manipulation rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F5F6] disabled:cursor-not-allowed disabled:opacity-50 ${
-                    showGradCam
-                      ? "border-[#14171A] bg-[#14171A] text-white"
-                      : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
-                  }`}
-                >
-                  {gradCamLoading
-                    ? "Loading…"
-                    : showGradCam
-                      ? "Hide AI Focus"
-                      : "Show AI Focus"}
-                </button>
-              )}
+          <div className="mt-4 flex flex-col items-center gap-2.5">
+            {canToggleGradCam && imageUrl && (
+              <button
+                type="button"
+                onClick={handleToggleGradCam}
+                aria-pressed={showGradCam}
+                disabled={gradCamLoading || disabled}
+                className={`min-h-11 touch-manipulation rounded-full border px-5 py-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  showGradCam
+                    ? "border-emerald-400/40 bg-emerald-400/20 text-emerald-200"
+                    : "border-white/15 bg-white/[0.08] text-white hover:bg-white/15"
+                }`}
+              >
+                {gradCamLoading
+                  ? "Loading AI Focus…"
+                  : showGradCam
+                    ? "Hide AI Focus"
+                    : "Show AI Focus"}
+              </button>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-300/80">
+              <span>Rarity: {rarity}</span>
+              <span aria-hidden="true" className="text-white/25">
+                •
+              </span>
               <span>{isLowConfidence ? "Unconfirmed" : "Model Match"}</span>
             </div>
           </div>
@@ -210,199 +223,23 @@ export default function PokedexCard({
           {gradCamError && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700"
+              className="mt-3 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2 text-xs font-medium text-rose-200"
             >
               {gradCamError}
             </p>
           )}
-        </div>
 
-        {/* Right: Editorial Info Card */}
-        <div className="overflow-hidden rounded-2xl border border-slate-900/5 bg-white shadow-sm lg:col-span-5">
-          {isVenomous && (
-            <div className="flex items-center gap-2.5 bg-red-600 px-6 py-3 text-white lg:px-8">
-              <span aria-hidden="true" className="text-base leading-none">
-                ⚠️
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em]">
-                Venomous Species — Keep Safe Distance
-              </span>
-            </div>
-          )}
-
-          {safetyWarningMessage && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 border-b border-amber-200 bg-amber-50 px-6 py-3.5 text-amber-950 lg:px-8"
-            >
-              <span
-                aria-hidden="true"
-                className="mt-0.5 shrink-0 text-base leading-none text-amber-700"
-              >
-                ⚠️
-              </span>
-              <p className="text-xs font-medium leading-relaxed">
-                {safetyWarningMessage}
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-6 p-6 lg:p-8">
-            {isLowConfidence ? (
-              <>
-                <header className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-amber-600"
-                      />
-                      Low Confidence
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {savedToLog && (
-                        <span className="text-[11px] font-medium text-emerald-700">
-                          Saved ✓
-                        </span>
-                      )}
-                      {speechSupported && (
-                        <button
-                          type="button"
-                          onClick={handleToggleEntrySpeech}
-                          aria-pressed={isSpeaking}
-                          className={`min-h-11 touch-manipulation rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
-                            isSpeaking
-                              ? "border-[#14171A] bg-[#14171A] text-white"
-                              : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
-                          }`}
-                        >
-                          {isSpeaking ? "Stop" : "Speak"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
-                    Not sure — try a closer, well-lit photo
-                  </h2>
-                  <p className="text-sm leading-relaxed text-slate-600">
-                    {summaryText}
-                  </p>
-                </header>
-
-                {primary && (
-                  <section
-                    aria-label="Closest guess"
-                    className="space-y-3 border-t border-slate-100 pt-5"
-                  >
-                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Closest Guess
-                    </h3>
-                    <div className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <span className="break-words text-sm font-medium text-[#14171A]">
-                          {primary.commonName || commonName}
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
-                          {primaryPct}%
-                        </span>
-                      </div>
-                      <ConfidenceBar
-                        label={primary.commonName || commonName}
-                        pct={primaryPct}
-                        colorClass="bg-slate-400"
-                      />
-                    </div>
-                  </section>
-                )}
-
-                <dl className="space-y-3 border-t border-slate-100 pt-5">
-                  <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Tip
-                    </dt>
-                    <dd className="mt-1 break-words text-sm text-slate-700">
-                      {tipText}
-                    </dd>
-                  </div>
-                </dl>
-              </>
-            ) : (
-              <>
-                <header className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${safety.pill}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${safety.dot}`}
-                      />
-                      {safety.label}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      {savedToLog && (
-                        <span className="text-[11px] font-medium text-emerald-700">
-                          Saved ✓
-                        </span>
-                      )}
-                      {speechSupported && (
-                        <button
-                          type="button"
-                          onClick={handleToggleEntrySpeech}
-                          aria-pressed={isSpeaking}
-                          className={`min-h-11 touch-manipulation rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
-                            isSpeaking
-                              ? "border-[#14171A] bg-[#14171A] text-white"
-                              : "border-slate-300 bg-white text-[#14171A] hover:border-slate-400"
-                          }`}
-                        >
-                          {isSpeaking ? "Stop" : "Speak"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-[#14171A] sm:text-3xl">
-                    {commonName}
-                  </h2>
-
-                  <p className="break-words text-sm italic text-slate-500">
-                    <span translate="no">{scientificName}</span>
-                  </p>
-                </header>
-
-                <p className="text-sm leading-relaxed text-slate-700">
-                  {summaryText}
-                </p>
-
-                {/* Top-3 Confidence Bars */}
+          {/* Balanced metadata moved under the photo (identified view) */}
+          {!isLowConfidence && (
+            <div className="mt-5 space-y-4 border-t border-white/10 pt-4">
+              {secondaryGuesses.length > 0 && (
                 <section
-                  aria-label="Match confidence"
-                  className="space-y-4 border-t border-slate-100 pt-5"
+                  aria-label="Other close matches"
+                  className="space-y-2.5"
                 >
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Top Matches
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80">
+                    Other Close Matches
                   </h3>
-
-                  {primary && (
-                    <div className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <span className="break-words text-sm font-semibold text-[#14171A]">
-                          {commonName}
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-[#14171A]">
-                          {primaryPct}%
-                        </span>
-                      </div>
-                      <ConfidenceBar
-                        label={commonName}
-                        pct={primaryPct}
-                        colorClass={safety.bar}
-                      />
-                    </div>
-                  )}
-
                   {secondaryGuesses.map((guess, idx) => {
                     const guessName = guess?.commonName || "Unknown";
                     const pct = toClampedPct(guess?.confidence);
@@ -412,42 +249,232 @@ export default function PokedexCard({
                         className="space-y-1.5"
                       >
                         <div className="flex items-baseline justify-between gap-4">
-                          <span className="break-words text-xs font-medium text-slate-700">
+                          <span className="break-words text-xs font-medium text-slate-200">
                             {guessName}
                           </span>
-                          <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
+                          <span className="shrink-0 text-xs font-medium tabular-nums text-slate-300">
                             {pct}%
                           </span>
                         </div>
                         <ConfidenceBar
                           label={guessName}
                           pct={pct}
-                          colorClass="bg-slate-400"
+                          colorClass="bg-slate-300/70"
                         />
                       </div>
                     );
                   })}
                 </section>
+              )}
 
-                {/* Hairline-separated Metadata */}
-                <dl className="divide-y divide-slate-100 border-t border-slate-100">
-                  <div className="py-3.5">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Regions
-                    </dt>
-                    <dd className="mt-1 break-words text-sm text-[#14171A]">
-                      {regionsText}
-                    </dd>
-                  </div>
-                  <div className="py-3.5">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Habitat
-                    </dt>
-                    <dd className="mt-1 break-words text-sm text-[#14171A]">
-                      {habitatText}
-                    </dd>
-                  </div>
+              <dl className="grid grid-cols-1 gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80">
+                    Regions
+                  </dt>
+                  <dd className="mt-1 break-words text-sm text-slate-100">
+                    {regionsText}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80">
+                    Habitat
+                  </dt>
+                  <dd className="mt-1 break-words text-sm text-slate-100">
+                    {habitatText}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Frosted Glass Info & Q&A Card */}
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl lg:col-span-5">
+          {isVenomous && (
+            <div className="flex items-center gap-2.5 border-b border-rose-400/30 bg-rose-600/90 px-6 py-3 text-white lg:px-7">
+              <span aria-hidden="true" className="text-base leading-none">
+                ⚠️
+              </span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em]">
+                Venomous Species — Keep Safe Distance
+              </span>
+            </div>
+          )}
+
+          {safetyWarning && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 border-b border-rose-400/40 bg-rose-500/20 px-6 py-3 text-rose-100 lg:px-7"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-0.5 text-base leading-none"
+              >
+                ⚠️
+              </span>
+              <p className="text-xs font-medium leading-relaxed">
+                {safetyWarning.message}
+              </p>
+            </div>
+          )}
+
+          <div className="space-y-5 p-6 lg:p-7">
+            {isLowConfidence ? (
+              <>
+                <header className="space-y-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-300">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-amber-400"
+                    />
+                    Low Confidence
+                  </span>
+                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                    Not sure — try a closer, well-lit photo
+                  </h2>
+                  <p className="text-sm leading-relaxed text-slate-200">
+                    {summaryText}
+                  </p>
+                </header>
+
+                {primary && (
+                  <section
+                    aria-label="Closest guess"
+                    className="space-y-2.5 border-t border-white/10 pt-4"
+                  >
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="text-xs font-semibold text-slate-200">
+                        Closest Guess: {primary.commonName || commonName}
+                      </h3>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-amber-300">
+                        {primaryPct}% Match
+                      </span>
+                    </div>
+                    <ConfidenceBar
+                      label={primary.commonName || commonName}
+                      pct={primaryPct}
+                      colorClass="bg-amber-400/80"
+                    />
+                  </section>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {speechSupported && (
+                    <button
+                      type="button"
+                      onClick={handleToggleEntrySpeech}
+                      aria-pressed={isSpeaking}
+                      className={`min-h-11 touch-manipulation rounded-full border px-4 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] ${
+                        isSpeaking
+                          ? "border-emerald-400/40 bg-emerald-400/20 text-emerald-200"
+                          : "border-white/15 bg-white/[0.08] text-white hover:bg-white/15"
+                      }`}
+                    >
+                      {isSpeaking ? "Stop" : "Speak"}
+                    </button>
+                  )}
+                  {savedToLog && (
+                    <span className="inline-flex min-h-11 items-center rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3.5 text-xs font-medium text-emerald-300">
+                      Saved ✓
+                    </span>
+                  )}
+                </div>
+
+                <dl className="border-t border-white/10 pt-4">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300/80">
+                    Tip
+                  </dt>
+                  <dd className="mt-1 break-words text-sm text-slate-200">
+                    {tipText}
+                  </dd>
                 </dl>
+              </>
+            ) : (
+              <>
+                <header className="space-y-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${safety.pill}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${safety.dot}`}
+                    />
+                    {safety.label}
+                  </span>
+
+                  <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                    {commonName}
+                  </h2>
+
+                  <p className="break-words text-sm italic text-slate-300">
+                    <span translate="no">{scientificName}</span>
+                  </p>
+                </header>
+
+                {/* Top Match Confidence Bar */}
+                {primary && (
+                  <section
+                    aria-label="Match confidence"
+                    className="space-y-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3 className="text-xs font-semibold text-white">
+                          Top Match
+                        </h3>
+                        <span
+                          className={`shrink-0 text-xs font-semibold tabular-nums ${safety.text}`}
+                        >
+                          {primaryPct}% Match
+                        </span>
+                      </div>
+                      <ConfidenceBar
+                        label={commonName}
+                        pct={primaryPct}
+                        colorClass={safety.bar}
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={handleToggleEntrySpeech}
+                          aria-pressed={isSpeaking}
+                          className={`min-h-11 touch-manipulation rounded-full border px-4 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] ${
+                            isSpeaking
+                              ? "border-emerald-400/40 bg-emerald-400/20 text-emerald-200"
+                              : "border-white/15 bg-white/[0.08] text-white hover:bg-white/15"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className={
+                                isSpeaking
+                                  ? "h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300"
+                                  : "text-[11px]"
+                              }
+                            >
+                              {isSpeaking ? "" : "🔊"}
+                            </span>
+                            {isSpeaking ? "Stop" : "Speak"}
+                          </span>
+                        </button>
+                      )}
+                      {savedToLog && (
+                        <span className="inline-flex min-h-11 items-center rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3.5 text-xs font-medium text-emerald-300">
+                          Saved ✓
+                        </span>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <p className="text-sm leading-relaxed text-slate-200">
+                  {summaryText}
+                </p>
 
                 {primary?.speciesId && (
                   <FieldGuideChat
@@ -464,7 +491,7 @@ export default function PokedexCard({
               type="button"
               onClick={onReset}
               disabled={disabled}
-              className="min-h-11 w-full touch-manipulation rounded-full bg-[#14171A] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#262B30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 w-full touch-manipulation rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#0a1929] transition-colors motion-reduce:transition-none hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Scan Another Photo
             </button>

@@ -125,16 +125,16 @@ export default function ScannerUpload({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex flex-col gap-4 rounded-xl border bg-white p-4 transition-colors lg:flex-row lg:items-center lg:justify-between lg:px-5 lg:py-3.5 ${
+          className={`flex flex-col gap-4 rounded-xl border p-4 transition-colors motion-reduce:transition-none lg:flex-row lg:items-center lg:justify-between lg:px-5 lg:py-3.5 ${
             disabled
-              ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-60"
+              ? "cursor-not-allowed border-white/10 bg-white/[0.03] opacity-60"
               : isDragging
-                ? "border-[#4B6373] bg-[#4B6373]/5"
-                : "border-slate-200/80 hover:border-slate-400"
+                ? "border-emerald-400/60 bg-emerald-400/10"
+                : "border-white/10 bg-white/[0.04] hover:border-white/25"
           }`}
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F4F5F6] text-[#4B6373]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-emerald-300">
               <svg
                 className="h-5 w-5"
                 fill="none"
@@ -152,10 +152,10 @@ export default function ScannerUpload({
             </div>
 
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#14171A]">
-                Drop a species photo here
+              <p className="text-sm font-semibold text-white">
+                Drop an insect photo here
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 JPEG, PNG, or WebP · Max 5 MB
               </p>
             </div>
@@ -166,7 +166,7 @@ export default function ScannerUpload({
               type="button"
               disabled={disabled}
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-11 touch-manipulation rounded-full bg-[#14171A] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#262B30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 touch-manipulation rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#0f1d2c] transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1d2c] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Choose Image
             </button>
@@ -174,16 +174,16 @@ export default function ScannerUpload({
               type="button"
               disabled={disabled}
               onClick={() => cameraInputRef.current?.click()}
-              className="min-h-11 touch-manipulation rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-[#14171A] transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 touch-manipulation rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1d2c] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Take Photo
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="h-14 w-18 shrink-0 overflow-hidden rounded-lg border border-slate-900/10 bg-[#F4F5F6]">
+            <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/30">
               <img
                 src={previewUrl}
                 alt={
@@ -196,11 +196,11 @@ export default function ScannerUpload({
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-[#14171A]">
+              <p className="truncate text-sm font-medium text-white">
                 {selectedFile?.name}
               </p>
               {selectedFile && (
-                <p className="text-xs tabular-nums text-slate-500">
+                <p className="text-xs tabular-nums text-slate-400">
                   {formatSize(selectedFile.size)}
                 </p>
               )}
@@ -211,7 +211,7 @@ export default function ScannerUpload({
             type="button"
             disabled={disabled}
             onClick={handleClear}
-            className="min-h-11 shrink-0 touch-manipulation rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-medium text-[#14171A] transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 shrink-0 touch-manipulation rounded-full border border-white/15 bg-white/10 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1d2c] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Retake
           </button>
@@ -221,7 +221,7 @@ export default function ScannerUpload({
       {error && (
         <p
           aria-live="polite"
-          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700"
+          className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2 text-xs font-medium text-rose-200"
         >
           {error}
         </p>
