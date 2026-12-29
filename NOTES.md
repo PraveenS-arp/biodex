@@ -282,3 +282,23 @@
 - Add zero-dependency Web Speech API (`Speak` / `Stop`) voice readout.
 - Build **Phase 5B: Field Log** (`localStorage` sightings, `X / 20` progress counter, optional Leaflet map).
 - Final UI/UX polish pass, then **Phase 6 Deploy** and **Phase 7 README + Resume**.
+
+## Phase 5B — Voice Readout & Field Log (2026-12-29)
+
+### What Was Built
+- **Voice (`useSpeech.js`):** Native Web Speech API (`en-IN` → `en` natural/female priority, `rate: 0.96`, `pitch: 1.03`), `sanitizeForSpeech()`, `onvoiceschanged` warm-up, and ~120ms Web Audio Pokédex chime. Added **Speak / Stop** (`PokedexCard.jsx`) and **Listen / Stop** (`FieldGuideChat.jsx`).
+- **Markdown Fix (`FieldGuideChat.jsx`):** Pure JSX `renderInlineMarkdown()` for `**bold**` and `*italic*` (no raw `*` around Latin names).
+- **Field Log (`fieldLog.js`, `FieldLog.jsx`, `App.jsx`):** `localStorage` (`biodex_field_log_v1`, 40-entry cap, `~120px` JPEG `q=0.6` thumbnails). Slide-over drawer with `X / 20` progress bar (`status === "identified"` only), safety filter chips (`All`, `Harmless`, `Caution`, `Venomous`), delete, and inline **Clear All**.
+
+### Key Takeaways & Fixes
+- **Quota & mock safety:** `localStorage.setItem` retries without thumbnails on `QuotaExceededError`. `addSighting()` runs only inside `runLiveScan()` (`!useMockMode`).
+- **Speech cleanup:** Calls `speechSynthesis.cancel()` on **Stop**, species switch, chat submit, unmount, and `visibilitychange`.
+- **Voice note:** Desktop browser voices sound robotic — parked for future upgrade (Edge/Android neural voices or backend TTS).
+
+### Verification
+- `npm.cmd run lint` (`oxlint`): **0 warnings, 0 errors**.
+- `npm.cmd run build` (`vite build`): **clean build**.
+- `git diff frontend/package.json`: **empty** (zero extra packages).
+
+### Next Step
+- **UI/UX Polish Pass** (mobile `390×844` + desktop, Grad-CAM crop framing), then **Phase 6 Deploy** and **Phase 7 README + Resume**.
