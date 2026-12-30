@@ -26,6 +26,7 @@ ml/reports/*
 *.pth
 backend/app/weights/*.pt
 backend/app/weights/*.pth
+!backend/app/weights/best_mobilenetv3.pth
 backend/app/weights/*.ckpt
 backend/app/weights/*.onnx
 backend/app/weights/*.safetensors

@@ -2,10 +2,12 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=1 \
+    MALLOC_TRIM_THRESHOLD_=100000 \
     HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH
 
-# Required non-root user for Hugging Face Spaces
+# Non-root user
 RUN useradd -m -u 1000 user
 
 WORKDIR /app
@@ -23,6 +25,6 @@ COPY --chown=user:user app /app/app
 
 USER user
 
-EXPOSE 7860
+EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860", "--workers", "1"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
