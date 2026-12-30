@@ -263,7 +263,7 @@ export default function App() {
     <div className="relative flex min-h-screen flex-col overflow-x-clip text-white">
       {/* Real misty rainforest background */}
       <img
-        src="/bg-rainforest.png"
+        src="/bg-rainforest.webp"
         alt=""
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 h-full w-full scale-105 object-cover object-center"
