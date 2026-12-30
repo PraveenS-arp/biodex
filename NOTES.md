@@ -334,3 +334,31 @@
 - Visual smoke test on desktop and `390×844` mobile, then merge `phase-ui-polish` into `main` and push to GitHub.
 - Compress `bg-rainforest.png` to WebP/JPG for fast 4G loading.
 - Deploy FastAPI backend (Hugging Face Spaces / Render) and React frontend (Vercel / Netlify), run a live phone camera test, then finish **Phase 7 (README + Resume)**.
+
+## Phase 6 — Deployment & Production Optimization (2026-12-30)
+
+### Live URLs
+- **Frontend (Vercel):** https://biodex-eight.vercel.app
+- **Backend (Render, Docker):** https://biodex-6rqk.onrender.com
+- **Health Check:** https://biodex-6rqk.onrender.com/health
+
+### Architecture & Platform Pivot
+- **Original plan:** Hugging Face Spaces (Docker) — pivoted after discovering HF moved Docker/Gradio Spaces behind the paid PRO plan ($9/mo).
+- **Final stack:** Render Free Web Service (Docker, 512 MB RAM, 0.1 CPU, `--workers 1`, Singapore region) + Vercel Hobby (Vite/React, `frontend` root directory).
+- **Model weights:** Allow-listed `backend/app/weights/best_mobilenetv3.pth` (6.29 MB) in `.gitignore` so Render builds directly from GitHub (`main`) without external download dependencies.
+- **Asset optimization:** Compressed rainforest background from PNG (~4.57 MB) to WebP (`bg-rainforest.webp`, ~50.8 KB) for fast mobile loading.
+
+### Key Config
+- **Backend (`Dockerfile`):** CPU-only `torch`/`torchvision`, non-root user (`user`, UID 1000), dynamic `${PORT:-8000}`, `OMP_NUM_THREADS=1`, `MALLOC_TRIM_THRESHOLD_=100000`.
+- **Render env vars:** `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `MODEL_PATH`, `MODEL_VERSION`, `CONFIDENCE_THRESHOLD`.
+- **Vercel env var:** `VITE_API_URL=https://biodex-6rqk.onrender.com` (type: **Config**, environment: **Production**).
+
+### Bugs Hit & Fixed
+1. **HTTP 404 on `/identify` after initial Vercel deploy:** Render logs showed zero incoming `/identify` requests because Vite didn't bake `VITE_API_URL` into the production build.
+   - **Root cause:** `VITE_API_URL` was saved on Vercel as a `Secret` scoped only to `Preview` (Vercel blocks `VITE_*` public prefixes as Secrets).
+   - **Fix:** Deleted the Secret entry, re-added `VITE_API_URL` as **Config** for **Production**, and triggered a fresh Vercel redeploy.
+
+### Verification
+- `GET /health` → `200 OK` on Render.
+- Live end-to-end test on Vercel: normal scan (`/identify`), Grad-CAM (`Show AI Focus`), and Field Guide chat (`/ask` with `gemini-3.5-flash-lite`) all working.
+- *Known free-tier behavior:* Render sleeps after 15 min idle (~50s cold start on the first request).
