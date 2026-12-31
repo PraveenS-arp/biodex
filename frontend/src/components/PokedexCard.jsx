@@ -148,17 +148,17 @@ export default function PokedexCard({
   };
 
   return (
-    <article className="mx-auto w-full max-w-7xl">
+    <article className="mx-auto w-full max-w-6xl">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Left: Frosted Specimen Photo + Balanced Metadata */}
-        <div className="rounded-2xl border border-white/15 bg-[#0c1a28]/40 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl sm:p-5 lg:col-span-7">
-          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/30">
+        {/* Left on laptop, second on mobile: Frosted Specimen Photo + Balanced Metadata */}
+        <div className="order-2 rounded-2xl border border-white/15 bg-[#0c1a28]/40 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl sm:p-5 lg:order-1 lg:col-span-7">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-black/30 lg:max-h-[400px]">
             {imageUrl ? (
               <>
                 <img
                   src={imageUrl}
                   alt={imageAlt}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-full w-full object-cover"
                 />
                 {gradCamSrc && (
                   <img
@@ -179,7 +179,7 @@ export default function PokedexCard({
               </>
             ) : (
               <div
-                className="flex aspect-[4/3] w-full items-center justify-center bg-white/[0.04] px-6 text-center"
+                className="flex h-full w-full items-center justify-center bg-white/[0.04] px-6 text-center"
                 role="img"
                 aria-label={imageAlt}
               >
@@ -289,8 +289,8 @@ export default function PokedexCard({
           )}
         </div>
 
-        {/* Right: Frosted Glass Info & Q&A Card */}
-        <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl lg:col-span-5">
+        {/* Right on laptop, first on mobile: Frosted Glass Info & Q&A Card */}
+        <div className="order-1 overflow-hidden rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl lg:order-2 lg:sticky lg:top-6 lg:col-span-5">
           {isVenomous && (
             <div className="flex items-center gap-2.5 border-b border-rose-400/30 bg-rose-600/90 px-6 py-3 text-white lg:px-7">
               <span aria-hidden="true" className="text-base leading-none">
@@ -491,7 +491,11 @@ export default function PokedexCard({
               type="button"
               onClick={onReset}
               disabled={disabled}
-              className="min-h-11 w-full touch-manipulation rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#0a1929] transition-colors motion-reduce:transition-none hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50"
+              className={`min-h-11 w-full touch-manipulation rounded-full px-6 py-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50 ${
+                isLowConfidence
+                  ? "bg-white text-[#0a1929] hover:bg-slate-200"
+                  : "border border-white/20 bg-white/[0.08] text-white hover:bg-white/15"
+              }`}
             >
               Scan Another Photo
             </button>
