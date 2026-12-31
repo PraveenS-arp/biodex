@@ -26,6 +26,24 @@ const SAFETY_BADGES = {
   },
 };
 
+const RARITY_BADGES = {
+  Common: {
+    pill: "border border-white/20 bg-white/[0.08] text-slate-200",
+    dot: "bg-slate-300",
+    icon: null,
+  },
+  Uncommon: {
+    pill: "border border-sky-400/35 bg-sky-400/15 text-sky-200",
+    dot: "bg-sky-300",
+    icon: null,
+  },
+  Rare: {
+    pill: "border border-violet-300/60 bg-gradient-to-r from-violet-500/25 via-fuchsia-500/20 to-amber-400/20 text-violet-100 shadow-[0_0_20px_rgba(167,139,250,0.35)]",
+    dot: "bg-amber-300",
+    icon: "✨",
+  },
+};
+
 const DEFAULT_LOW_CONFIDENCE_TIP =
   "Move closer in bright, even light and center the subject against a plain background.";
 
@@ -125,6 +143,23 @@ export default function PokedexCard({
     details.commonName || primary?.commonName || "Unknown Species";
   const scientificName = details.scientificName || "Unknown";
   const rarity = details.rarity || "Unknown";
+  const normalizedRarity =
+    typeof rarity === "string" ? rarity.trim().toLowerCase() : "";
+  const rarityKey =
+    normalizedRarity === "rare"
+      ? "Rare"
+      : normalizedRarity === "uncommon"
+        ? "Uncommon"
+        : normalizedRarity === "common"
+          ? "Common"
+          : "Unknown";
+  const rarityBadge = RARITY_BADGES[rarityKey] ?? {
+    pill: "border border-white/15 bg-white/[0.06] text-slate-300",
+    dot: "bg-slate-400",
+    icon: null,
+  };
+  const isRare = !isLowConfidence && rarityKey === "Rare";
+
   const regionsText =
     Array.isArray(details.regions) && details.regions.length > 0
       ? details.regions.join(", ")
@@ -148,17 +183,29 @@ export default function PokedexCard({
   };
 
   return (
-    <article className="mx-auto w-full max-w-6xl">
+    <article className="mx-auto w-full max-w-7xl">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Left on laptop, second on mobile: Frosted Specimen Photo + Balanced Metadata */}
-        <div className="order-2 rounded-2xl border border-white/15 bg-[#0c1a28]/40 p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl sm:p-5 lg:order-1 lg:col-span-7">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-black/30 lg:max-h-[400px]">
+        {/* Left: Frosted Specimen Photo + Balanced Metadata */}
+        <div
+          className={`rounded-2xl border p-4 ring-1 ring-inset backdrop-blur-xl sm:p-5 lg:col-span-7 ${
+            isRare
+              ? "border-violet-400/50 bg-[#14142b]/45 shadow-[0_12px_44px_rgba(139,92,246,0.28)] ring-violet-300/25"
+              : "border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-white/10"
+          }`}
+        >
+          <div
+            className={`relative overflow-hidden rounded-xl border bg-black/30 ${
+              isRare
+                ? "border-violet-300/40 ring-1 ring-violet-400/25"
+                : "border-white/10"
+            }`}
+          >
             {imageUrl ? (
               <>
                 <img
                   src={imageUrl}
                   alt={imageAlt}
-                  className="h-full w-full object-cover"
+                  className="aspect-[4/3] w-full object-cover"
                 />
                 {gradCamSrc && (
                   <img
@@ -179,7 +226,7 @@ export default function PokedexCard({
               </>
             ) : (
               <div
-                className="flex h-full w-full items-center justify-center bg-white/[0.04] px-6 text-center"
+                className="flex aspect-[4/3] w-full items-center justify-center bg-white/[0.04] px-6 text-center"
                 role="img"
                 aria-label={imageAlt}
               >
@@ -190,7 +237,7 @@ export default function PokedexCard({
             )}
           </div>
 
-          <div className="mt-4 flex flex-col items-center gap-2.5">
+          <div className="mt-4 flex flex-col items-center gap-3">
             {canToggleGradCam && imageUrl && (
               <button
                 type="button"
@@ -211,13 +258,35 @@ export default function PokedexCard({
               </button>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-300/80">
-              <span>Rarity: {rarity}</span>
-              <span aria-hidden="true" className="text-white/25">
-                •
-              </span>
-              <span>{isLowConfidence ? "Unconfirmed" : "Model Match"}</span>
-            </div>
+            {!isLowConfidence && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-0.5">
+                <span
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${safety.pill}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${safety.dot}`}
+                  />
+                  {safety.label}
+                </span>
+
+                <span
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${rarityBadge.pill}`}
+                >
+                  {rarityBadge.icon ? (
+                    <span aria-hidden="true" className="text-sm leading-none">
+                      {rarityBadge.icon}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full ${rarityBadge.dot}`}
+                    />
+                  )}
+                  <span>Rarity: {rarity}</span>
+                </span>
+              </div>
+            )}
           </div>
 
           {gradCamError && (
@@ -289,8 +358,8 @@ export default function PokedexCard({
           )}
         </div>
 
-        {/* Right on laptop, first on mobile: Frosted Glass Info & Q&A Card */}
-        <div className="order-1 overflow-hidden rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl lg:order-2 lg:sticky lg:top-6 lg:col-span-5">
+        {/* Right: Frosted Glass Info & Q&A Card */}
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl lg:col-span-5">
           {isVenomous && (
             <div className="flex items-center gap-2.5 border-b border-rose-400/30 bg-rose-600/90 px-6 py-3 text-white lg:px-7">
               <span aria-hidden="true" className="text-base leading-none">
@@ -393,16 +462,6 @@ export default function PokedexCard({
             ) : (
               <>
                 <header className="space-y-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${safety.pill}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${safety.dot}`}
-                    />
-                    {safety.label}
-                  </span>
-
                   <h2 className="text-balance break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                     {commonName}
                   </h2>
@@ -491,11 +550,7 @@ export default function PokedexCard({
               type="button"
               onClick={onReset}
               disabled={disabled}
-              className={`min-h-11 w-full touch-manipulation rounded-full px-6 py-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50 ${
-                isLowConfidence
-                  ? "bg-white text-[#0a1929] hover:bg-slate-200"
-                  : "border border-white/20 bg-white/[0.08] text-white hover:bg-white/15"
-              }`}
+              className="min-h-11 w-full touch-manipulation rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#0a1929] transition-colors motion-reduce:transition-none hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1929] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Scan Another Photo
             </button>
