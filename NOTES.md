@@ -362,3 +362,26 @@
 - `GET /health` → `200 OK` on Render.
 - Live end-to-end test on Vercel: normal scan (`/identify`), Grad-CAM (`Show AI Focus`), and Field Guide chat (`/ask` with `gemini-3.5-flash-lite`) all working.
 - *Known free-tier behavior:* Render sleeps after 15 min idle (~50s cold start on the first request).
+
+## Phase 7 — v1.0.0 Documentation, UI Polish & Release (2026-12-31)
+
+### What Was Built
+- Root `README.md`: Added live Vercel/Render links, architecture diagram, tech stack table, 20-species roster (14 Harmless, 4 Caution, 2 Venomous; 12 Common, 7 Uncommon, 1 Rare), local dev/deployment config, verified Phase 3B/3C ML evaluation tables, and safety disclaimer.
+- UI badge polish (`frontend/src/components/PokedexCard.jsx`): Kept the `max-w-7xl` layout and only relocated the Safety pill beside a larger Rarity pill below the specimen photo (`min-h-10 px-4 py-2 text-sm font-semibold`), removed `MODEL MATCH` / `Unconfirmed` and the dot separator, and added tiered rarity styling (`Common` slate, `Uncommon` sky blue, `Rare` violet-fuchsia-gold gradient with `✨` and card glow for *Sternocera chrysis*).
+- Release prep: Drafted internship resume bullets and prepared `v1.0.0` Git tag before Phase 8 routing changes.
+
+### Key Takeaways & Fixes
+- Honest evaluation reporting: Locked verified Epoch 11 metrics (`Top-1 81.59%`, `Top-3 93.41%`, `Macro-F1 0.8247`, `Loss 0.7026`, parity diff `0.000024`) alongside real limitations—OOD overconfidence (`9/26 = 34.62%` rejected at `0.60`), honeybee swaps (`apis_dorsata` ↔ `apis_cerana`, 10), and `vespa_tropica` recall (`13/23`, F1 `0.634`) mitigated by the `≥ 0.15` runner-up `Venomous` warning.
+- Rare-discovery feedback: Differentiated rarity colors (slate/sky/violet-gold) from safety colors (emerald/amber/rose) so users instantly distinguish rarity from danger; kept the full-width red `Venomous` banner pinned at the top of the right card.
+- Scope freeze: Closed out BioDex `v1.0.0` cleanly on `main` before introducing multi-page routing in Phase 8.
+
+### Verification
+- Vercel Production deploy confirmed Ready for commit `dcdb17d` (`biodex-eight.vercel.app`); Render backend live (`biodex-6rqk.onrender.com`).
+- Backend tests referenced in README: `python -m pytest -v` (`8/8` passed in `7.31s`).
+- Dataset split note to double-check once later: Phase 3A report logged `2,865` unique images while Phase 3B loaders summed to `2,866` (`2,006 + 420 + 440`); README cites loader counts (`n = 440` test) for consistency.
+- Check live site (`Ctrl + Shift + R`) after pushing `PokedexCard.jsx` — especially *Sternocera chrysis* (Jewel Beetle) for the `Rare` violet-gold glow.
+
+### Next Step (Phase 8)
+- Phase 8A: Add SPA routing + `vercel.json` rewrite, Home (`/`) landing page, move scanner to `/scan`, and trigger silent Render health pre-warm ping on landing.
+- Phase 8B: Add Explore (`/observations`) feed using rate-limited iNaturalist v1 read API + `localStorage` sightings.
+- Phase 8C: Add observation detail page (`/observations/:id`).
