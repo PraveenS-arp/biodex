@@ -385,3 +385,38 @@
 - Phase 8A: Add SPA routing + `vercel.json` rewrite, Home (`/`) landing page, move scanner to `/scan`, and trigger silent Render health pre-warm ping on landing.
 - Phase 8B: Add Explore (`/observations`) feed using rate-limited iNaturalist v1 read API + `localStorage` sightings.
 - Phase 8C: Add observation detail page (`/observations/:id`).
+
+## Phase 8A — Multi-Page Routing, Shared Layout & Home Page (`2027-01-01`)
+
+**Branch:** `phase8-multipage` (branched from `main` / `v1.0.0`) · **Commit:** `28ab44e`
+**Scope:** 100% frontend + docs (zero changes to `backend/`, `ml/`, Docker, or Render).
+
+### Decisions & Changes
+- **`SPEC.md` (Section 6):** Locked route map (`/`, `/scan`, `/observations`, `/observations/:id`), explicit Phase 8C ID prefixes (`species-`, `log-`, `inat-`), frosted glass design system (`bg-rainforest.webp`, `#0c1a28/40`, `#0a1929` CTA), static `frontend/src/data/species_db.json` copy rule (canonical source remains `backend/app/data/species_db.json`), and local `.webp` thumbnail strategy for Phase 8B.
+- **`frontend/vercel.json`:** Preserved existing `headers` untouched and added SPA catch-all rewrite `{ "source": "/(.*)", "destination": "/index.html" }` so direct loads/refreshes on nested routes never 404.
+- **Routing (`frontend/src/App.jsx`):** Installed `react-router-dom` (0 vulnerabilities). Used direct imports (no `React.lazy`, since bundle is small) with `<BrowserRouter>` wrapping `Layout`, `/`, `/scan`, and catch-all redirect to `/`.
+- **Shared shell (`frontend/src/components/Layout.jsx`):** Mounted `/bg-rainforest.webp` + dark scrim once, kept frosted navbar (`BIODEX`, `Home`, `Scan`, existing `Log (X/20)` drawer — `Explore` hidden until 8B), and added a one-time non-blocking `GET ${VITE_API_URL}/health` wake-up ping with a 65s `AbortController` timeout so `/` → `/scan` navigation never aborts Render wake-up.
+- **Home (`frontend/src/pages/HomePage.jsx`):** Lean layout (skipped 3-card "How It Works"): hero card + `Scan an Insect` CTA + wake-up pill, 1-row stats strip (`20`, `81.59% / 93.41%`, `14 / 4 / 2`, `6.29 MB`), mimicry pair (*Amata polymorpha* ↔ *Vespa tropica*), glowing `Rare` *Sternocera chrysis* teaser card, and disclaimer footer.
+- **Scan (`frontend/src/pages/ScanPage.jsx`):** Moved existing `ScannerUpload` + `PokedexCard` + `FieldGuideChat` + `Speak` + `?dev=1` mock presets + `localStorage` auto-save workflow untouched.
+- **Static species data:** Copied `backend/app/data/species_db.json` → `frontend/src/data/species_db.json` for Vercel builds and offline Phase 8B.
+
+### Verification
+- `npm.cmd run lint` (`oxlint`): **0 warnings, 0 errors** (14 files, 104 rules).
+- `npm.cmd run build` (`vite build`): **passed** in 359ms.
+- Local browser & DevTools checks:
+  - `/`, `/scan`, and hard refresh on `/scan` loaded cleanly without 404s.
+  - `/scan?dev=1` presets (`Harmless`, `Venomous`, `Error`) rendered cleanly.
+  - Live FastAPI backend check (`uvicorn app.main:app --reload`): `GET /health` returned `200` (6–18 ms), live upload classified *Sternocera chrysis* (`100% Match`, `Show AI Focus`, `Saved ✓`), and navbar counter updated live (`Log (2/20)` → `Log (3/20)`).
+
+### Gotchas Observed
+- **No `frontend/.env` / `.env.local`:** `frontend/src/api.js` defaults to `http://localhost:8000`. Initial 21 ms `health` failure and `Identification Failed` occurred simply because local `uvicorn` was stopped. In dev, React `StrictMode` double-mount also produces an expected `(canceled)` first `health` fetch.
+- **`vite-plus` Devframe overlay:** Can appear over `/scan` with a 6-digit terminal OTP prompt during dev; opening `/scan?dev=1` directly or closing the overlay bypasses it.
+- <img width="1173" height="873" alt="Screenshot 2027-01-01 104441" src="https://github.com/user-attachments/assets/0a441162-7007-4951-98db-5958268fcb6b" />
+
+
+### Deferred Polish & Next Steps (Phase 8B Prep)
+- Mobile `< 640px` navbar alignment (`Log (X/20)` wraps alone on row 2) and `HomePage.jsx` stats grid label wrapping (`81.59% / 93.41%`, `SAFE / CAUTION / VEN.`, `MOBILENETV3-SMALL`).
+- Optional future swap of `bg-rainforest.webp` to an `src/assets/` import so Vite auto-hashes filenames against cached Vercel headers.
+- Optional `mockData.js` preset thumbnail cleanup (dev presets currently reuse the beetle preview image on non-beetle entries).
+- Local Phase 8B prep (uncommitted): 20/20 CC-licensed `.webp` thumbnails (~616 KB total) + `attribution.json` saved to `frontend/public/species/`; spot-check `xylocopa_latipes.webp` (5.4 KB) and `macroglossum_belis.webp` (288×640) before committing.
+- Next milestone: Phase 8B (`/observations` Explore Feed, shared `badges.js`, Search + Safety/Rarity pills, cached iNaturalist Community tab, moving `Log (X/20)` to `/observations?tab=log`).
