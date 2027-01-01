@@ -1,0 +1,182 @@
+{
+  "episyrphus_balteatus": {
+    "file": "/species/episyrphus_balteatus.webp",
+    "scientific_name": "Episyrphus balteatus",
+    "queried_taxon": "Episyrphus balteatus",
+    "observer": "Jakob Fahr",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/50602005",
+    "credit": "© Jakob Fahr, some rights reserved (CC-BY-NC)"
+  },
+  "polistes_wattii": {
+    "file": "/species/polistes_wattii.webp",
+    "scientific_name": "Polistes wattii",
+    "queried_taxon": "Polistes wattii",
+    "observer": "Alexander Naumov",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/330260772",
+    "credit": "© Alexander Naumov, some rights reserved (CC-BY-NC)"
+  },
+  "amata_polymorpha": {
+    "file": "/species/amata_polymorpha.webp",
+    "scientific_name": "Amata polymorpha",
+    "queried_taxon": "Amata passalis",
+    "observer": "Aryan K",
+    "license": "CC-BY",
+    "source_url": "https://www.inaturalist.org/observations/174428321",
+    "credit": "© Aryan K, some rights reserved (CC-BY)"
+  },
+  "vespa_tropica": {
+    "file": "/species/vespa_tropica.webp",
+    "scientific_name": "Vespa tropica",
+    "queried_taxon": "Vespa tropica",
+    "observer": "Rohan Chakravarty",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/64234457",
+    "credit": "© Rohan Chakravarty, some rights reserved (CC-BY-NC)"
+  },
+  "danaus_chrysippus": {
+    "file": "/species/danaus_chrysippus.webp",
+    "scientific_name": "Danaus chrysippus",
+    "queried_taxon": "Danaus chrysippus",
+    "observer": "Priyadarshan Todmal",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/109665651",
+    "credit": "© Priyadarshan Todmal, some rights reserved (CC-BY-NC)"
+  },
+  "papilio_polytes": {
+    "file": "/species/papilio_polytes.webp",
+    "scientific_name": "Papilio polytes",
+    "queried_taxon": "Papilio polytes",
+    "observer": "Anita Sable",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/307182814",
+    "credit": "© Anita Sable, some rights reserved (CC-BY-NC)"
+  },
+  "papilio_demoleus": {
+    "file": "/species/papilio_demoleus.webp",
+    "scientific_name": "Papilio demoleus",
+    "queried_taxon": "Papilio demoleus",
+    "observer": "hpcora",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/136210072",
+    "credit": "© hpcora, some rights reserved (CC-BY-NC)"
+  },
+  "apis_dorsata": {
+    "file": "/species/apis_dorsata.webp",
+    "scientific_name": "Apis dorsata",
+    "queried_taxon": "Apis dorsata",
+    "observer": "Bart Tsang",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/238095231",
+    "credit": "© Bart Tsang, some rights reserved (CC-BY-NC)"
+  },
+  "apis_cerana": {
+    "file": "/species/apis_cerana.webp",
+    "scientific_name": "Apis cerana",
+    "queried_taxon": "Apis cerana",
+    "observer": "John S. Ascher",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/70306396",
+    "credit": "© John S. Ascher, some rights reserved (CC-BY-NC)"
+  },
+  "xylocopa_latipes": {
+    "file": "/species/xylocopa_latipes.webp",
+    "scientific_name": "Xylocopa latipes",
+    "queried_taxon": "Xylocopa latipes",
+    "observer": "Dixon Lau",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/349214565",
+    "credit": "© Dixon Lau, some rights reserved (CC-BY-NC)"
+  },
+  "coccinella_transversalis": {
+    "file": "/species/coccinella_transversalis.webp",
+    "scientific_name": "Coccinella transversalis",
+    "queried_taxon": "Coccinella transversalis",
+    "observer": "Christian Grenier",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/28060969",
+    "credit": "© Christian Grenier, some rights reserved (CC-BY-NC)"
+  },
+  "pantala_flavescens": {
+    "file": "/species/pantala_flavescens.webp",
+    "scientific_name": "Pantala flavescens",
+    "queried_taxon": "Pantala flavescens",
+    "observer": "Swarochi Tathagath",
+    "license": "CC-BY",
+    "source_url": "https://www.inaturalist.org/observations/96653429",
+    "credit": "© Swarochi Tathagath, some rights reserved (CC-BY)"
+  },
+  "periplaneta_americana": {
+    "file": "/species/periplaneta_americana.webp",
+    "scientific_name": "Periplaneta americana",
+    "queried_taxon": "Periplaneta americana",
+    "observer": "Christina S. Baer",
+    "license": "CC-BY",
+    "source_url": "https://www.inaturalist.org/observations/156516132",
+    "credit": "© Christina S. Baer, some rights reserved (CC-BY)"
+  },
+  "hierodula_patellifera": {
+    "file": "/species/hierodula_patellifera.webp",
+    "scientific_name": "Hierodula patellifera",
+    "queried_taxon": "Hierodula patellifera",
+    "observer": "k_lida",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/93123522",
+    "credit": "© k_lida, some rights reserved (CC-BY-NC)"
+  },
+  "gryllus_bimaculatus": {
+    "file": "/species/gryllus_bimaculatus.webp",
+    "scientific_name": "Gryllus bimaculatus",
+    "queried_taxon": "Gryllus bimaculatus",
+    "observer": "Colin Ralston",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/11031824",
+    "credit": "© Colin Ralston, some rights reserved (CC-BY-NC)"
+  },
+  "mylabris_pustulata": {
+    "file": "/species/mylabris_pustulata.webp",
+    "scientific_name": "Mylabris pustulata",
+    "queried_taxon": "Mylabris pustulata",
+    "observer": "Neela Shikari",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/299119624",
+    "credit": "© Neela Shikari, some rights reserved (CC-BY-NC)"
+  },
+  "dysdercus_cingulatus": {
+    "file": "/species/dysdercus_cingulatus.webp",
+    "scientific_name": "Dysdercus cingulatus",
+    "queried_taxon": "Dysdercus cingulatus",
+    "observer": "Sharika Vikram Bhat",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/84033611",
+    "credit": "© Sharika Vikram Bhat, some rights reserved (CC-BY-NC)"
+  },
+  "macroglossum_belis": {
+    "file": "/species/macroglossum_belis.webp",
+    "scientific_name": "Macroglossum belis",
+    "queried_taxon": "Macroglossum belis",
+    "observer": "Haneesh K M",
+    "license": "CC0",
+    "source_url": "https://www.inaturalist.org/observations/250668436",
+    "credit": "Haneesh K M (CC0)"
+  },
+  "rhyothemis_variegata": {
+    "file": "/species/rhyothemis_variegata.webp",
+    "scientific_name": "Rhyothemis variegata",
+    "queried_taxon": "Rhyothemis variegata",
+    "observer": "Stefanny, Ka-yin Yue",
+    "license": "CC-BY-NC",
+    "source_url": "https://www.inaturalist.org/observations/27325831",
+    "credit": "© Stefanny, Ka-yin Yue, some rights reserved (CC-BY-NC)"
+  },
+  "sternocera_chrysis": {
+    "file": "/species/sternocera_chrysis.webp",
+    "scientific_name": "Sternocera chrysis",
+    "queried_taxon": "Sternocera chrysis",
+    "observer": "Ram Dayal Vaishnav",
+    "license": "CC-BY",
+    "source_url": "https://www.inaturalist.org/observations/248588027",
+    "credit": "© Ram Dayal Vaishnav, some rights reserved (CC-BY)"
+  }
+}
