@@ -85,3 +85,27 @@
 - `POST /identify` and `POST /ask` match this contract and pass basic automated API tests.
 - Mobile viewport (`390x844`) supports upload/capture, result card, Safety Badge, look-alike warning, optional Grad-CAM toggle, and `/ask` drawer.
 - Deployed end-to-end on free tiers with no secrets committed and reproducible setup instructions in `README.md`.
+
+## 6. Phase 8 — Multi-Page Frontend Contract (`v1.1.0`)
+- **Backend & Data:** Zero changes to `backend/`, `ml/`, Docker, Render, `POST /identify`, `POST /ask`, or the existing `localStorage` schema (`biodex_field_log_v1`).
+- **Routes (React Router, direct imports — no `React.lazy`):**
+  - `/` — Lean atmospheric Home page (`Scan an Insect` CTA, silent Render wake-up status pill, verified `v1.0.0` stats strip, mimicry pair & glowing `Rare` *Sternocera chrysis* showcase, disclaimer footer).
+  - `/scan` — Existing `ScannerUpload` + `PokedexCard` + `FieldGuideChat` + `Speak` + `localStorage` log workflow (zero regressions).
+  - `/observations` *(Phase 8B)* — Explore feed (`Species Guide (20)`, `My Log`, read-only `Community`).
+  - `/observations/:id` *(Phase 8C)* — Two-column observation detail view matching `PokedexCard.jsx`.
+- **Phase 8C Explicit ID Prefix Contract:**
+  - `species-<speciesId>` — Canonical entry from `species_db.json`.
+  - `log-<entryId>` — User sighting from `biodex_field_log_v1`.
+  - `inat-<obsId>` — Read-only external iNaturalist v1 observation.
+- **Phase 8B Data & Image Decisions:**
+  - `frontend/src/data/species_db.json` (added in Phase 8B) will be a static build copy of canonical `backend/app/data/species_db.json` so `Species Guide (20)` loads instantly and works offline.
+  - Species thumbnails will use 20 local compressed `.webp` files in `frontend/public/species/` (instant, offline-safe, zero rate limits).
+- **Locked Visual System (All Pages):**
+  - Persistent `bg-rainforest.webp` backdrop mounted once in `Layout.jsx` (no white flash on navigation).
+  - Outer frosted panels: `rounded-2xl border border-white/15 bg-[#0c1a28]/40 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/10 backdrop-blur-xl`.
+  - Inner frames/chips: `border-white/10`, `bg-black/30`, `bg-white/[0.04]` (no nested `backdrop-blur`).
+  - Primary CTA: `rounded-full bg-white text-[#0a1929] hover:bg-slate-200` (`focus-visible:ring-offset-[#0a1929]`). Secondary glass pill: `rounded-full border border-white/15 bg-white/[0.08] text-white hover:bg-white/15`.
+  - Safety tiers: `Harmless` (`emerald-400/300`), `Caution` (`amber-400/300`), `Venomous` (`rose-500/300` + `bg-rose-600/90` banner).
+  - Rarity tiers: `Common` (slate), `Uncommon` (sky), `Rare` (violet-fuchsia-gold gradient pill + glow card `border-violet-400/50 bg-[#14142b]/45 shadow-[0_12px_44px_rgba(139,92,246,0.28)] ring-violet-300/25`).
+- **Silent Render Wake-Up Ping:**
+  - Fired once on `Layout.jsx` mount (`GET ${VITE_API_URL}/health`, 65s `AbortController` timeout) so `/` → `/scan` navigation never cancels it. Errors swallowed silently.
