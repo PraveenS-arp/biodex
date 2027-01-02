@@ -3,10 +3,10 @@
     "file": "/species/episyrphus_balteatus.webp",
     "scientific_name": "Episyrphus balteatus",
     "queried_taxon": "Episyrphus balteatus",
-    "observer": "Jakob Fahr",
+    "observer": "bsteer",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/50602005",
-    "credit": "© Jakob Fahr, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/106557137",
+    "credit": "© bsteer, some rights reserved (CC-BY-NC)"
   },
   "polistes_wattii": {
     "file": "/species/polistes_wattii.webp",
@@ -39,10 +39,10 @@
     "file": "/species/danaus_chrysippus.webp",
     "scientific_name": "Danaus chrysippus",
     "queried_taxon": "Danaus chrysippus",
-    "observer": "Priyadarshan Todmal",
-    "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/109665651",
-    "credit": "© Priyadarshan Todmal, some rights reserved (CC-BY-NC)"
+    "observer": "Ramesh Shenai",
+    "license": "CC-BY",
+    "source_url": "https://www.inaturalist.org/observations/62479605",
+    "credit": "© Ramesh Shenai, some rights reserved (CC-BY)"
   },
   "papilio_polytes": {
     "file": "/species/papilio_polytes.webp",
@@ -84,10 +84,10 @@
     "file": "/species/xylocopa_latipes.webp",
     "scientific_name": "Xylocopa latipes",
     "queried_taxon": "Xylocopa latipes",
-    "observer": "Dixon Lau",
+    "observer": "marcel-silvius",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/349214565",
-    "credit": "© Dixon Lau, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/44729313",
+    "credit": "© marcel-silvius, some rights reserved (CC-BY-NC)"
   },
   "coccinella_transversalis": {
     "file": "/species/coccinella_transversalis.webp",
@@ -147,10 +147,10 @@
     "file": "/species/dysdercus_cingulatus.webp",
     "scientific_name": "Dysdercus cingulatus",
     "queried_taxon": "Dysdercus cingulatus",
-    "observer": "Sharika Vikram Bhat",
+    "observer": "Bart Tsang",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/84033611",
-    "credit": "© Sharika Vikram Bhat, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/87960740",
+    "credit": "© Bart Tsang, some rights reserved (CC-BY-NC)"
   },
   "macroglossum_belis": {
     "file": "/species/macroglossum_belis.webp",
