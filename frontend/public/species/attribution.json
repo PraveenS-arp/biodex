@@ -30,10 +30,10 @@
     "file": "/species/vespa_tropica.webp",
     "scientific_name": "Vespa tropica",
     "queried_taxon": "Vespa tropica",
-    "observer": "Rohan Chakravarty",
+    "observer": "finger_snail",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/64234457",
-    "credit": "© Rohan Chakravarty, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/332860350",
+    "credit": "© finger_snail, some rights reserved (CC-BY-NC)"
   },
   "danaus_chrysippus": {
     "file": "/species/danaus_chrysippus.webp",
@@ -48,19 +48,19 @@
     "file": "/species/papilio_polytes.webp",
     "scientific_name": "Papilio polytes",
     "queried_taxon": "Papilio polytes",
-    "observer": "Anita Sable",
+    "observer": "Onkar Kadam",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/307182814",
-    "credit": "© Anita Sable, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/14227996",
+    "credit": "© Onkar Kadam, some rights reserved (CC-BY-NC)"
   },
   "papilio_demoleus": {
     "file": "/species/papilio_demoleus.webp",
     "scientific_name": "Papilio demoleus",
     "queried_taxon": "Papilio demoleus",
-    "observer": "hpcora",
+    "observer": "Denis Makhnovsky",
     "license": "CC-BY-NC",
-    "source_url": "https://www.inaturalist.org/observations/136210072",
-    "credit": "© hpcora, some rights reserved (CC-BY-NC)"
+    "source_url": "https://www.inaturalist.org/observations/101842950",
+    "credit": "© Denis Makhnovsky, some rights reserved (CC-BY-NC)"
   },
   "apis_dorsata": {
     "file": "/species/apis_dorsata.webp",
@@ -102,19 +102,19 @@
     "file": "/species/pantala_flavescens.webp",
     "scientific_name": "Pantala flavescens",
     "queried_taxon": "Pantala flavescens",
-    "observer": "Swarochi Tathagath",
+    "observer": "Wynand Uys",
     "license": "CC-BY",
-    "source_url": "https://www.inaturalist.org/observations/96653429",
-    "credit": "© Swarochi Tathagath, some rights reserved (CC-BY)"
+    "source_url": "https://www.inaturalist.org/observations/10894999",
+    "credit": "© Wynand Uys, some rights reserved (CC-BY)"
   },
   "periplaneta_americana": {
     "file": "/species/periplaneta_americana.webp",
     "scientific_name": "Periplaneta americana",
     "queried_taxon": "Periplaneta americana",
-    "observer": "Christina S. Baer",
+    "observer": "Steve Kerr",
     "license": "CC-BY",
-    "source_url": "https://www.inaturalist.org/observations/156516132",
-    "credit": "© Christina S. Baer, some rights reserved (CC-BY)"
+    "source_url": "https://www.inaturalist.org/observations/18782697",
+    "credit": "© Steve Kerr, some rights reserved (CC-BY)"
   },
   "hierodula_patellifera": {
     "file": "/species/hierodula_patellifera.webp",
